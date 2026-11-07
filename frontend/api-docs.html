@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMV API Docs - APF3</title>
+    <style>
+        :root { color-scheme: light; --bg:#f4f7fb; --card:#fff; --text:#14213d; --muted:#64748b; --line:#dce3ec; --accent:#174ea6; --get:#0a7d57; --post:#2563eb; --put:#8b5cf6; --patch:#d97706; --delete:#c24141; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:var(--bg); color:var(--text); }
+        header { background:#102a43; color:#fff; padding:28px 6vw; }
+        header h1 { margin:0 0 7px; font-size:28px; }
+        header p { margin:0; opacity:.82; }
+        main { width:min(1180px,92vw); margin:24px auto 60px; }
+        .toolbar,.info,.auth { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:18px; box-shadow:0 4px 18px rgba(15,23,42,.05); }
+        .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+        input,select,button,a.btn { font:inherit; border-radius:9px; padding:10px 12px; border:1px solid var(--line); background:#fff; color:var(--text); }
+        input { flex:1; min-width:220px; }
+        button,a.btn { cursor:pointer; text-decoration:none; font-weight:600; }
+        button.primary,a.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+        .stats { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; color:var(--muted); font-size:14px; }
+        .tag { margin:25px 0 12px; font-size:21px; }
+        .endpoint { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:9px 0; overflow:hidden; }
+        .endpoint-head { display:grid; grid-template-columns:80px minmax(250px,1fr) 1.4fr auto; gap:12px; align-items:center; padding:13px 15px; cursor:pointer; }
+        .method { color:#fff; border-radius:6px; text-align:center; padding:6px 4px; font-size:12px; font-weight:800; letter-spacing:.4px; }
+        .GET{background:var(--get)} .POST{background:var(--post)} .PUT{background:var(--put)} .PATCH{background:var(--patch)} .DELETE{background:var(--delete)}
+        .path { font-family:Consolas,monospace; font-weight:700; word-break:break-all; }
+        .summary { color:var(--muted); }
+        .lock { font-size:12px; color:var(--muted); white-space:nowrap; }
+        .detail { display:none; border-top:1px solid var(--line); padding:15px; background:#fbfdff; }
+        .endpoint.open .detail { display:block; }
+        pre { overflow:auto; background:#0f172a; color:#e2e8f0; padding:13px; border-radius:9px; font-size:12px; }
+        .pill { display:inline-block; padding:4px 8px; border-radius:999px; background:#e8eef8; color:#355; margin-right:5px; font-size:12px; }
+        .empty { padding:35px; text-align:center; color:var(--muted); }
+        @media(max-width:760px){ .endpoint-head{grid-template-columns:70px 1fr}.summary,.lock{grid-column:2}.toolbar{align-items:stretch} }
+    </style>
+</head>
+<body>
+<header>
+    <h1>DMV Suministros e Ingeniería — API REST</h1>
+    <p>Documentación OpenAPI / Swagger-style · APF3 · Versión 3.0.0</p>
+</header>
+<main>
+    <section class="info">
+        <strong>Arquitectura:</strong> Frontend HTML/CSS/JavaScript → API REST Node.js/Express → Microsoft SQL Server.
+        <div class="stats" id="stats"></div>
+    </section>
+
+    <section class="auth">
+        <strong>Autenticación JWT</strong>
+        <p>Obtén el token con <code>POST /api/auth/login</code>. Las rutas protegidas esperan <code>Authorization: Bearer &lt;token&gt;</code>. Esta pantalla nunca guarda contraseñas.</p>
+    </section>
+
+    <section class="toolbar">
+        <input id="buscar" type="search" placeholder="Buscar endpoint, módulo o descripción...">
+        <select id="metodo">
+            <option value="">Todos los métodos</option>
+            <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+        </select>
+        <a class="btn primary" href="/api-docs/openapi.json" target="_blank" rel="noopener">OpenAPI JSON</a>
+        <button id="expandir">Expandir todo</button>
+    </section>
+
+    <div id="contenido">Cargando documentación...</div>
+</main>
+<script>
+(async function () {
+    const contenido = document.getElementById('contenido');
+    const buscar = document.getElementById('buscar');
+    const metodo = document.getElementById('metodo');
+    const stats = document.getElementById('stats');
+    let spec;
+    try {
+        const r = await fetch('/api-docs/openapi.json');
+        spec = await r.json();
+    } catch (e) {
+        contenido.innerHTML = '<div class="empty">No se pudo cargar la especificación OpenAPI.</div>';
+        return;
+    }
+
+    const endpoints = [];
+    Object.entries(spec.paths || {}).forEach(([path, methods]) => {
+        Object.entries(methods).forEach(([m, op]) => {
+            const method = m.toUpperCase();
+            if (!['GET','POST','PUT','PATCH','DELETE'].includes(method)) return;
+            endpoints.push({ path:'/api' + path, method, op, tag:(op.tags && op.tags[0]) || 'Otros' });
+        });
+    });
+    stats.innerHTML = `<span><strong>${endpoints.length}</strong> operaciones documentadas</span><span><strong>${new Set(endpoints.map(e=>e.tag)).size}</strong> módulos</span><span>Seguridad: <strong>JWT + roles</strong></span>`;
+
+    function render() {
+        const q = buscar.value.trim().toLowerCase();
+        const m = metodo.value;
+        const filtered = endpoints.filter(e => (!m || e.method === m) && (!q || `${e.path} ${e.tag} ${e.op.summary||''} ${e.op.description||''}`.toLowerCase().includes(q)));
+        const grouped = {};
+        filtered.forEach(e => (grouped[e.tag] ||= []).push(e));
+        if (!filtered.length) { contenido.innerHTML = '<div class="empty">No se encontraron endpoints.</div>'; return; }
+        contenido.innerHTML = Object.entries(grouped).map(([tag, items]) => `
+            <section>
+                <h2 class="tag">${escapeHtml(tag)}</h2>
+                ${items.map(endpointHtml).join('')}
+            </section>`).join('');
+        document.querySelectorAll('.endpoint-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('open')));
+    }
+
+    function endpointHtml(e) {
+        const secured = Array.isArray(e.op.security) && e.op.security.length > 0;
+        const params = e.op.parameters || [];
+        const body = e.op.requestBody ? e.op.requestBody.content?.['application/json'] : null;
+        const bodyText = body ? JSON.stringify(body.example || body.schema || {}, null, 2) : '';
+        return `<article class="endpoint">
+            <div class="endpoint-head">
+                <span class="method ${e.method}">${e.method}</span>
+                <span class="path">${escapeHtml(e.path)}</span>
+                <span class="summary">${escapeHtml(e.op.summary || '')}</span>
+                <span class="lock">${secured ? '🔒 JWT' : '🌐 Público'}</span>
+            </div>
+            <div class="detail">
+                ${e.op.description ? `<p>${escapeHtml(e.op.description)}</p>` : ''}
+                <p><strong>Módulo:</strong> <span class="pill">${escapeHtml(e.tag)}</span></p>
+                ${params.length ? `<p><strong>Parámetros:</strong> ${params.map(p=>`<span class="pill">${escapeHtml(p.in)}: ${escapeHtml(p.name)}${p.required?' *':''}</span>`).join('')}</p>` : ''}
+                ${bodyText ? `<strong>Body JSON / esquema:</strong><pre>${escapeHtml(bodyText)}</pre>` : ''}
+                <p><strong>Respuestas:</strong> ${Object.keys(e.op.responses || {}).map(c=>`<span class="pill">HTTP ${escapeHtml(c)}</span>`).join('')}</p>
+            </div>
+        </article>`;
+    }
+
+    function escapeHtml(v) { return String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+    buscar.addEventListener('input', render);
+    metodo.addEventListener('change', render);
+    document.getElementById('expandir').addEventListener('click', () => document.querySelectorAll('.endpoint').forEach(x=>x.classList.add('open')));
+    render();
+})();
+</script>
+</body>
+</html>

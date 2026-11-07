@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>DMV Suministros e Ingeniería</title>
+
+    <link
+        rel="stylesheet"
+        href="css/styles.css"
+    >
+</head>
+
+<body>
+
+    <!-- =====================================================
+         LOGIN
+         ===================================================== -->
+
+    <section
+        id="loginView"
+        class="login-view"
+    >
+
+        <div class="login-card">
+
+            <div class="brand">
+
+                <div class="brand-logo">
+                    DMV
+                </div>
+
+                <div>
+                    <h1>DMV</h1>
+                    <p>Suministros e Ingeniería</p>
+                </div>
+
+            </div>
+
+
+            <div class="login-title">
+
+                <span>SISTEMA EMPRESARIAL</span>
+
+                <h2>Iniciar sesión</h2>
+
+                <p>
+                    Ingrese sus credenciales para acceder al sistema.
+                </p>
+
+            </div>
+
+
+            <form id="loginForm">
+
+                <div class="form-group">
+
+                    <label for="usuario">
+                        Usuario
+                    </label>
+
+                    <input
+                        type="text"
+                        id="usuario"
+                        placeholder="Ingrese su usuario"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Contraseña
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Ingrese su contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="btnMostrarPassword"
+                            class="btn-password"
+                        >
+                            Ver
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="loginMessage"
+                    class="message hidden"
+                ></div>
+
+
+                <button
+                    type="submit"
+                    id="btnLogin"
+                    class="btn-login"
+                >
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+
+            <div class="login-footer">
+                DMV Sistema Web · APF3 2026
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SISTEMA
+         ===================================================== -->
+
+    <div
+        id="appView"
+        class="app-layout hidden"
+    >
+
+        <!-- =================================================
+             SIDEBAR
+             ================================================= -->
+
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+
+                <div class="sidebar-logo">
+                    DMV
+                </div>
+
+                <div>
+                    <strong>DMV</strong>
+                    <span>Sistema Web</span>
+                </div>
+
+            </div>
+
+
+            <div class="sidebar-user">
+
+                <div
+                    id="sidebarAvatar"
+                    class="avatar"
+                >
+                    A
+                </div>
+
+                <div>
+
+                    <strong id="sidebarNombre">
+                        Administrador
+                    </strong>
+
+                    <span id="sidebarRol">
+                        ADMINISTRADOR
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <nav class="sidebar-nav">
+
+                <button
+                    class="nav-item active"
+                    data-section="dashboard"
+                >
+                    <span>▦</span>
+                    Dashboard
+                </button>
+
+
+
+
+                <button
+                    class="nav-item"
+                    data-section="solicitudes"
+                    id="navSolicitudes"
+                >
+                    <span>🎫</span>
+                    Solicitudes TI
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-section="cambios"
+                    id="navCambios"
+                >
+                    <span>🔄</span>
+                    Control de Cambios
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="capacidad"
+                    id="navCapacidad"
+                >
+                    <span>📈</span>
+                    Capacidad y Rendimiento
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="auditoria"
+                    id="navAuditoria"
+                >
+                    <span>🧭</span>
+                    Auditoría y Bitácora
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-section="usuarios"
+                    id="navUsuarios"
+                >
+                    <span>🛡️</span>
+                    Usuarios y Roles
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="reportes"
+                    id="navReportes"
+                >
+                    <span>📊</span>
+                    Reportes
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="clientes"
+                >
+                    <span>👥</span>
+                    Clientes
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="productos"
+                >
+                    <span>📦</span>
+                    Productos
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="almacen"
+                    id="navAlmacen"
+                >
+                    <span>🏬</span>
+                    Almacén
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="cotizaciones"
+                >
+                    <span>📝</span>
+                    Cotizaciones
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="ventas"
+                >
+                    <span>💰</span>
+                    Ventas
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="comprobantes"
+                    id="navComprobantes"
+                >
+                    <span>🧾</span>
+                    Comprobantes SUNAT
+                </button>
+
+
+
+                <button
+                    class="nav-item"
+                    data-section="gre"
+                    id="navGreSunat"
+                >
+                    <span>🚚</span>
+                    GRE SUNAT
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-section="servicios"
+                >
+                    <span>🔧</span>
+                    Servicios Técnicos
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-section="rendimiento"
+                    id="navRendimiento"
+                >
+                    <span>🏅</span>
+                    Rendimiento Técnicos
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="proveedores"
+                >
+                    <span>🏭</span>
+                    Proveedores
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="compras"
+                >
+                    <span>🛒</span>
+                    Compras
+                </button>
+
+
+                <button
+                    class="nav-item"
+                    data-section="abastecimiento"
+                    id="navAbastecimiento"
+                >
+                    <span>📋</span>
+                    Órdenes de Compra
+                </button>
+
+
+
+
+                <button
+                    class="nav-item"
+                    data-section="whatsapp"
+                    id="navWhatsApp"
+                >
+                    <span>💬</span>
+                    WhatsApp Business
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-section="finanzas"
+                    id="navFinanzas"
+                >
+                    <span>📒</span>
+                    Finanzas
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-section="caja"
+                >
+                    <span>💵</span>
+                    Caja
+                </button>
+
+            </nav>
+
+
+            <div class="sidebar-footer">
+
+                <button
+                    id="btnLogout"
+                    class="btn-logout"
+                >
+                    Cerrar sesión
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =================================================
+             MAIN
+             ================================================= -->
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <small>
+                        DMV Suministros e Ingeniería
+                    </small>
+
+                    <h2 id="pageTitle">
+                        Dashboard
+                    </h2>
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <div class="online-status">
+
+                        <span></span>
+
+                        Sistema en línea
+
+                    </div>
+
+
+                    <div class="top-user">
+
+                        <div
+                            id="topAvatar"
+                            class="avatar top-avatar"
+                        >
+                            A
+                        </div>
+
+                        <div>
+
+                            <strong id="topNombre">
+                                Administrador
+                            </strong>
+
+                            <small id="topUsuario">
+                                admin
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+
+
+            <!-- =================================================
+                 WHATSAPP BUSINESS CLOUD API
+                 ================================================= -->
+
+            <section
+                id="whatsappSection"
+                class="page-section hidden"
+            >
+                <div class="module-header">
+                    <div>
+                        <span class="section-label">COMUNICACIÓN CON CLIENTES</span>
+                        <h1>WhatsApp Business</h1>
+                        <p>Integración real con Meta Cloud API, plantillas aprobadas, documentos e historial de entrega.</p>
+                    </div>
+                    <button id="btnRecargarWhatsApp" class="btn-light">Actualizar</button>
+                </div>
+
+                <div id="whatsappMessage" class="module-message hidden"></div>
+                <div id="whatsappConfig"></div>
+
+                <div class="module-card" style="margin-top:16px;">
+                    <div class="table-toolbar">
+                        <div class="search-wrapper">
+                            <input id="buscarWhatsApp" type="text" placeholder="Buscar cliente, teléfono, WAMID o contenido...">
+                            <button id="btnBuscarWhatsApp" class="btn-secondary">Buscar</button>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <select id="filtroEstadoWhatsApp">
+                                <option value="">Todos los estados</option>
+                                <option value="PENDIENTE">Pendiente</option>
+                                <option value="ENVIADO">Enviado</option>
+                                <option value="ENTREGADO">Entregado</option>
+                                <option value="LEIDO">Leído</option>
+                                <option value="FALLIDO">Fallido</option>
+                                <option value="RECIBIDO">Recibido</option>
+                            </select>
+                            <select id="filtroOrigenWhatsApp">
+                                <option value="">Todos los orígenes</option>
+                                <option value="CLIENTE">Cliente</option>
+                                <option value="COTIZACION">Cotización</option>
+                                <option value="VENTA">Venta</option>
+                                <option value="SERVICIO">Servicio</option>
+                                <option value="COMPROBANTE">Comprobante</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>ID</th><th>Fecha</th><th>Dirección</th><th>Cliente</th><th>Origen</th><th>Tipo</th><th>Estado</th><th>Detalle</th></tr></thead>
+                            <tbody id="whatsappTableBody"><tr><td colspan="8" class="table-empty">Cargando...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="table-footer">Total: <strong id="totalWhatsAppTabla">0</strong> mensaje(s)</div>
+                </div>
+            </section>
+
+
+            <!-- =================================================
+                 DASHBOARD
+                 ================================================= -->
+
+            <section
+                id="dashboardSection"
+                class="page-section"
+            >
+
+                <div class="welcome">
+
+                    <div>
+
+                        <span>
+                            PANEL DE CONTROL
+                        </span>
+
+                        <h1>
+                            Bienvenido al Sistema DMV
+                        </h1>
+
+                        <p>
+                            Gestión integral de clientes, productos,
+                            cotizaciones, ventas, compras y servicios.
+                        </p>
+
+                    </div>
+
+
+                    <div class="welcome-code">
+
+                        <strong>APF3</strong>
+
+                        <small>
+                            Sistema Empresarial
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stats">
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon">
+                            👥
+                        </div>
+
+                        <div>
+                            <span>Clientes</span>
+                            <strong id="statClientes">0</strong>
+                            <small>Registrados</small>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon">
+                            📦
+                        </div>
+
+                        <div>
+                            <span>Productos</span>
+                            <strong id="statProductos">0</strong>
+                            <small>En inventario</small>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon">
+                            📝
+                        </div>
+
+                        <div>
+                            <span>Cotizaciones</span>
+                            <strong id="statCotizaciones">0</strong>
+                            <small>Registradas</small>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon">
+                            💰
+                        </div>
+
+                        <div>
+                            <span>Ventas</span>
+                            <strong id="statVentas">0</strong>
+                            <small>Registradas</small>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon">
+                            🔧
+                        </div>
+
+                        <div>
+                            <span>Servicios</span>
+                            <strong id="statServicios">0</strong>
+                            <small>Registrados</small>
+                        </div>
+
+                    </article>
+
+
+                    <article class="stat-card">
+
+                        <div class="stat-icon">
+                            🏭
+                        </div>
+
+                        <div>
+                            <span>Proveedores</span>
+                            <strong id="statProveedores">0</strong>
+                            <small>Registrados</small>
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <div class="dashboard-grid">
+
+                    <article class="panel">
+
+                        <div class="panel-title">
+
+                            <span>
+                                RESUMEN COMERCIAL
+                            </span>
+
+                            <h3>
+                                Actividad del sistema
+                            </h3>
+
+                        </div>
+
+
+                        <div class="summary-item">
+
+                            <span>
+                                Total vendido
+                            </span>
+
+                            <strong id="totalVentas">
+                                S/ 0.00
+                            </strong>
+
+                        </div>
+
+
+                        <div class="summary-item">
+
+                            <span>
+                                Compras registradas
+                            </span>
+
+                            <strong id="statCompras">
+                                0
+                            </strong>
+
+                        </div>
+
+
+                        <div class="summary-item">
+
+                            <span>
+                                Estado de caja
+                            </span>
+
+                            <strong id="estadoCaja">
+                                -
+                            </strong>
+
+                        </div>
+
+
+                        <div class="summary-item">
+
+                            <span>
+                                Saldo de caja
+                            </span>
+
+                            <strong id="saldoCaja">
+                                S/ 0.00
+                            </strong>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="panel">
+
+                        <div class="panel-title">
+
+                            <span>
+                                INFRAESTRUCTURA
+                            </span>
+
+                            <h3>
+                                Estado del sistema
+                            </h3>
+
+                        </div>
+
+
+                        <div class="system-row">
+                            <span class="system-dot"></span>
+                            <span>API REST</span>
+                            <strong>Operativa</strong>
+                        </div>
+
+
+                        <div class="system-row">
+                            <span class="system-dot"></span>
+                            <span>SQL Server</span>
+                            <strong>Conectado</strong>
+                        </div>
+
+
+                        <div class="system-row">
+                            <span class="system-dot"></span>
+                            <span>Autenticación JWT</span>
+                            <strong>Activa</strong>
+                        </div>
+
+
+                        <div class="system-row">
+                            <span class="system-dot"></span>
+                            <span>Control por roles</span>
+                            <strong>Activo</strong>
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <div class="dashboard-advanced-stats">
+
+                    <article class="dashboard-kpi-card">
+                        <span>VENTAS DEL MES</span>
+                        <strong id="dashVentasMes">S/ 0.00</strong>
+                        <small id="dashVentasMesCantidad">0 operación(es)</small>
+                    </article>
+
+                    <article class="dashboard-kpi-card">
+                        <span>COMPRAS DEL MES</span>
+                        <strong id="dashComprasMes">S/ 0.00</strong>
+                        <small id="dashComprasMesCantidad">0 operación(es)</small>
+                    </article>
+
+                    <article class="dashboard-kpi-card">
+                        <span>STOCK BAJO</span>
+                        <strong id="dashStockBajo">0</strong>
+                        <small>Producto(s) por reponer</small>
+                    </article>
+
+                    <article class="dashboard-kpi-card">
+                        <span>SOLICITUDES ABIERTAS</span>
+                        <strong id="dashSolicitudesAbiertas">0</strong>
+                        <small id="dashSolicitudesCriticas">0 crítica(s)</small>
+                    </article>
+
+                </div>
+
+
+                <div class="dashboard-grid dashboard-grid-advanced">
+
+                    <article class="panel">
+
+                        <div class="panel-title">
+                            <span>CENTRO DE NOTIFICACIONES</span>
+                            <h3>Alertas y acciones prioritarias</h3>
+                        </div>
+
+                        <div id="dashboardNotificaciones" class="dashboard-notifications">
+                            <div class="dashboard-empty">
+                                Cargando notificaciones...
+                            </div>
+                        </div>
+
+                    </article>
+
+
+                    <article class="panel">
+
+                        <div class="panel-title">
+                            <span>GESTIÓN OPERATIVA</span>
+                            <h3>Estado de procesos clave</h3>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Servicios pendientes</span>
+                            <strong id="dashServiciosPendientes">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Cambios pendientes</span>
+                            <strong id="dashCambiosPendientes">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Comprobantes SUNAT pendientes</span>
+                            <strong id="dashSunatPendientes">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Comprobantes rechazados/error</span>
+                            <strong id="dashSunatRechazados">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Saldo de caja</span>
+                            <strong id="dashSaldoCaja">S/ 0.00</strong>
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 CLIENTES
+                 ================================================= -->
+
+            <section
+                id="clientesSection"
+                class="page-section hidden"
+            >
+
+                <div class="module-header">
+
+                    <div>
+
+                        <span class="section-label">
+                            GESTIÓN COMERCIAL
+                        </span>
+
+                        <h1>
+                            Clientes
+                        </h1>
+
+                        <p>
+                            Registro, búsqueda y administración
+                            de clientes de DMV.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        id="btnNuevoCliente"
+                        class="btn-primary"
+                    >
+                        + Nuevo cliente
+                    </button>
+
+                </div>
+
+
+                <div class="module-card">
+
+                    <div class="table-toolbar">
+
+                        <div class="search-wrapper">
+
+                            <input
+                                type="text"
+                                id="buscarCliente"
+                                placeholder="Buscar por DNI, RUC, nombre, teléfono..."
+                            >
+
+                            <button
+                                id="btnBuscarCliente"
+                                class="btn-secondary"
+                            >
+                                Buscar
+                            </button>
+
+                        </div>
+
+
+                        <button
+                            id="btnRecargarClientes"
+                            class="btn-light"
+                        >
+                            Actualizar
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="clientesMessage"
+                        class="module-message hidden"
+                    ></div>
+
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Documento</th>
+                                    <th>Cliente</th>
+                                    <th>Teléfono</th>
+                                    <th>Correo</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="clientesTableBody">
+
+                                <tr>
+
+                                    <td
+                                        colspan="7"
+                                        class="table-empty"
+                                    >
+                                        Cargando clientes...
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div class="table-footer">
+
+                        <span>
+                            Total:
+                            <strong id="totalClientesTabla">
+                                0
+                            </strong>
+                            cliente(s)
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================================
+                 OTROS MÓDULOS
+                 ================================================= -->
+
+
+            <section id="greSection" class="page-section hidden">
+                <div class="module-header">
+                    <div><span class="section-label">TRASLADO DE BIENES · SUNAT</span><h1>Guías de Remisión Electrónica</h1><p>GRE Remitente mediante API REST oficial SUNAT, OAuth 2.0, ticket y CDR.</p></div>
+                    <button id="btnNuevaGre" class="btn-primary">+ Nueva GRE</button>
+                </div>
+                <div id="greConfigMessage" class="module-message hidden"></div>
+                <div class="module-card">
+                    <div class="table-toolbar"><div class="search-wrapper"><input id="buscarGre" placeholder="Buscar serie, destinatario o documento..."><button id="btnBuscarGre" class="btn-secondary">Buscar</button></div><button id="btnRecargarGre" class="btn-light">Actualizar</button></div>
+                    <div class="table-container"><table><thead><tr><th>GRE</th><th>Fecha</th><th>Motivo</th><th>Destinatario</th><th>Traslado</th><th>Estado SUNAT</th><th>Acciones</th></tr></thead><tbody id="greTableBody"><tr><td colspan="7" class="table-empty">Cargando...</td></tr></tbody></table></div>
+                    <div class="table-footer">Total: <strong id="totalGreTabla">0</strong> guía(s)</div>
+                </div>
+            </section>
+
+            <section
+                id="moduleSection"
+                class="page-section hidden"
+            >
+
+                <div class="module-placeholder">
+
+                    <div class="module-placeholder-icon">
+                        ⚙
+                    </div>
+
+                    <h2 id="moduleTitle">
+                        Módulo
+                    </h2>
+
+                    <p id="moduleDescription">
+                        Cargando módulo...
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- =====================================================
+         MODAL CLIENTE
+         ===================================================== -->
+
+    <div
+        id="clienteModal"
+        class="modal-overlay hidden"
+    >
+
+        <div class="modal-card">
+
+            <div class="modal-header">
+
+                <div>
+
+                    <span class="section-label">
+                        CLIENTES
+                    </span>
+
+                    <h2 id="clienteModalTitle">
+                        Nuevo cliente
+                    </h2>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="btnCerrarClienteModal"
+                    class="modal-close"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <form id="clienteForm">
+
+                <input
+                    type="hidden"
+                    id="clienteId"
+                >
+
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="tipoDocumentoCliente">
+                            Tipo de documento
+                        </label>
+
+                        <select
+                            id="tipoDocumentoCliente"
+                            required
+                        >
+                            <option value="DNI">
+                                DNI
+                            </option>
+
+                            <option value="RUC">
+                                RUC
+                            </option>
+
+                            <option value="CE">
+                                Carné de extranjería
+                            </option>
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="numeroDocumentoCliente">
+                            Número de documento
+                        </label>
+
+                        <input
+                            type="text"
+                            id="numeroDocumentoCliente"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group full-column">
+
+                        <label for="nombreCliente">
+                            Nombres / Razón social
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nombreCliente"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group full-column">
+
+                        <label for="direccionCliente">
+                            Dirección
+                        </label>
+
+                        <input
+                            type="text"
+                            id="direccionCliente"
+                            maxlength="200"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="telefonoCliente">
+                            Teléfono
+                        </label>
+
+                        <input
+                            type="text"
+                            id="telefonoCliente"
+                            maxlength="30"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="correoCliente">
+                            Correo
+                        </label>
+
+                        <input
+                            type="email"
+                            id="correoCliente"
+                            maxlength="120"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="clienteFormMessage"
+                    class="module-message hidden"
+                ></div>
+
+
+                <div class="modal-actions">
+
+                    <button
+                        type="button"
+                        id="btnCancelarCliente"
+                        class="btn-light"
+                    >
+                        Cancelar
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        id="btnGuardarCliente"
+                        class="btn-primary"
+                    >
+                        Guardar cliente
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script src="js/app.js"></script>
+<script src="js/proveedores.js"></script>
+<script src="js/datos-peru.js"></script>
+<script src="js/inventario.js"></script>
+<script src="js/almacen.js"></script>
+<script src="js/compras.js"></script>
+<script src="js/abastecimiento.js"></script>
+<script src="js/caja.js"></script>
+<script src="js/finanzas.js"></script>
+<script src="js/pagos.js"></script>
+<script src="js/sunat.js"></script>
+<script src="js/sunat-resumen.js"></script>
+<script src="js/gre-sunat.js"></script>
+<script src="js/solicitudes.js"></script>
+<script src="js/cambios.js"></script>
+<script src="js/capacidad.js"></script>
+<script src="js/auditoria.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/rendimiento-tecnicos.js"></script>
+<script src="js/clientes-360.js"></script>
+<script src="js/categorias.js"></script>
+<script src="js/cotizaciones-profesional.js"></script>
+<script src="js/permisos.js"></script>
+
+</body>
+</html>

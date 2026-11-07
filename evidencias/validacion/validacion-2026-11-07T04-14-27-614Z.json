@@ -1,0 +1,327 @@
+{
+  "proyecto": "DMV Suministros e Ingeniería - APF3",
+  "base_url": "http://localhost:3000",
+  "ejecutado_en": "2026-11-07T04:14:27.614Z",
+  "administrador": "admin",
+  "total": 34,
+  "aprobadas": 26,
+  "fallidas": 8,
+  "omitidas": 1,
+  "resultados": [
+    {
+      "name": "API Health disponible",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:02.405Z"
+    },
+    {
+      "name": "API principal APF3 disponible",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:02.410Z"
+    },
+    {
+      "name": "OpenAPI disponible",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:02.425Z"
+    },
+    {
+      "name": "Login vacío devuelve error controlado",
+      "ok": true,
+      "expected": "400",
+      "actual": 400,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:02.434Z"
+    },
+    {
+      "name": "Ruta protegida rechaza acceso sin JWT",
+      "ok": true,
+      "expected": "401",
+      "actual": 401,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:02.438Z"
+    },
+    {
+      "name": "Login ADMINISTRADOR",
+      "ok": true,
+      "expected": "200 + JWT + rol ADMINISTRADOR",
+      "actual": 200,
+      "detail": "admin",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.843Z"
+    },
+    {
+      "name": "Perfil JWT",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.848Z"
+    },
+    {
+      "name": "Ruta exclusiva ADMINISTRADOR",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.861Z"
+    },
+    {
+      "name": "Clientes",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.879Z"
+    },
+    {
+      "name": "Productos",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.895Z"
+    },
+    {
+      "name": "Alertas stock bajo",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.911Z"
+    },
+    {
+      "name": "Ventas",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.929Z"
+    },
+    {
+      "name": "Servicios técnicos",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.944Z"
+    },
+    {
+      "name": "Proveedores",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.959Z"
+    },
+    {
+      "name": "Compras",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.979Z"
+    },
+    {
+      "name": "Caja actual",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:17.990Z"
+    },
+    {
+      "name": "Resumen financiero",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.000Z"
+    },
+    {
+      "name": "Cuentas por cobrar",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.015Z"
+    },
+    {
+      "name": "Cuentas por pagar",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.030Z"
+    },
+    {
+      "name": "Cuadre de caja",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.045Z"
+    },
+    {
+      "name": "Usuarios y Roles",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.065Z"
+    },
+    {
+      "name": "Reportes",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.089Z"
+    },
+    {
+      "name": "Solicitudes TI",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.115Z"
+    },
+    {
+      "name": "Control de Cambios",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.133Z"
+    },
+    {
+      "name": "Capacidad y Rendimiento",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.147Z"
+    },
+    {
+      "name": "Configuración SUNAT",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.155Z"
+    },
+    {
+      "name": "Comprobantes SUNAT",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.178Z"
+    },
+    {
+      "name": "Resumen Diario SUNAT",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.185Z"
+    },
+    {
+      "name": "Boletas pendientes Resumen Diario",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.202Z"
+    },
+    {
+      "name": "Configuración RUC/DNI",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.204Z"
+    },
+    {
+      "name": "Configuración WhatsApp",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.217Z"
+    },
+    {
+      "name": "Historial WhatsApp",
+      "ok": false,
+      "expected": "200",
+      "actual": 404,
+      "detail": "{\"success\":false,\"mensaje\":\"Ruta no encontrada\"}",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.234Z"
+    },
+    {
+      "name": "Dashboard operativo",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.257Z"
+    },
+    {
+      "name": "Auditoría y Bitácora",
+      "ok": true,
+      "expected": "200",
+      "actual": 200,
+      "detail": "",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:10:18.266Z"
+    },
+    {
+      "name": "Validación rol TÉCNICO",
+      "ok": true,
+      "expected": "Opcional",
+      "actual": "OMITIDA",
+      "detail": "El usuario decidió omitirla",
+      "status": "SKIP",
+      "fecha": "2026-11-07T04:14:27.613Z"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+const router=require('express').Router();
+const c=require('../controllers/gre-sunat.controller');
+const { verificarToken, permitirRoles }=require('../middleware/auth.middleware');
+const lectura=[verificarToken,permitirRoles('ADMINISTRADOR','VENTAS','CAJA')];
+const emision=[verificarToken,permitirRoles('ADMINISTRADOR','VENTAS')];
+router.get('/configuracion',...lectura,c.configuracion);
+router.get('/catalogos',...lectura,c.catalogos);
+router.get('/',...lectura,c.listar);
+router.post('/desde-venta/:id',...emision,c.desdeVenta);
+router.post('/desde-transferencia/:id',verificarToken,permitirRoles('ADMINISTRADOR'),c.desdeTransferencia);
+router.post('/:id/enviar',...emision,c.enviar);
+router.get('/:id/consultar',...lectura,c.consultar);
+router.get('/:id/xml',...lectura,c.xml);
+router.get('/:id/cdr',...lectura,c.cdr);
+router.get('/:id',...lectura,c.detalle);
+module.exports=router;

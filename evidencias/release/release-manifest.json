@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-11-07T17:35:03.452Z",
+  "project": "DMV Suministros e Ingeniería",
+  "releaseStatus": "PREPARACION_PRODUCCION",
+  "files": [
+    {
+      "file": "package.json",
+      "exists": true,
+      "sha256": "b35e2bc897ebe8c488ca7ed14a9a1f679ab5e402703d83d8a2da0fe98f39f7bc"
+    },
+    {
+      "file": "package-lock.json",
+      "exists": true,
+      "sha256": "cb58be269f53b5ff99d2423238eb0e2d0378d647d7f9bbf533f8d82f8b00647a"
+    },
+    {
+      "file": "backend/app.js",
+      "exists": true,
+      "sha256": "c0a2b1b9977ded5c321b9ff5722fde271854f908567087348a774f62d66abe0f"
+    },
+    {
+      "file": "backend/tests/validar-apf3.js",
+      "exists": true,
+      "sha256": "d880846e6bf901388d589a954a9be36b4c2be7f61984731d45cf68cf32edf9e7"
+    },
+    {
+      "file": "backend/deployment/validar-produccion.js",
+      "exists": true,
+      "sha256": "e3e8be380cfec6afcd5a5e2595ec303ba738b76e214773400eaba69989ddbb83"
+    },
+    {
+      "file": "backend/deployment/generar-evidencia.js",
+      "exists": true,
+      "sha256": "8441ceee3075d95e4205d42d232c1d5431385730cb4a595f6c7e138bd2c9f27b"
+    },
+    {
+      "file": "docs/produccion/ARQUITECTURA_PRODUCCION.md",
+      "exists": true,
+      "sha256": "24f956890c266d25555ab859b83eff572aff9c92577dc10baf60dd00e55cfab9"
+    },
+    {
+      "file": "docs/produccion/DESPLIEGUE_PRODUCCION.md",
+      "exists": true,
+      "sha256": "b1bc20ab790c12f638836155467c088c591fb90a8839c60ea8b2c81ed680f744"
+    },
+    {
+      "file": "docs/produccion/GESTION_SOLICITUDES_SERVICIO.md",
+      "exists": true,
+      "sha256": "5f368896b6b645d06f5406f0a0c828649493e51aeed134cb870457af0eabc36f"
+    },
+    {
+      "file": "docs/produccion/GESTION_CAMBIOS_Y_REVERSION.md",
+      "exists": true,
+      "sha256": "e10ba1b8cd0fe41aff2d16f47703e16063118566c0a25bb9ba347ed5069b3e9a"
+    },
+    {
+      "file": "docs/produccion/PLAN_CONTINGENCIA.md",
+      "exists": true,
+      "sha256": "9c2fee8e79325ad0d4024d47644ca79b1000149fe2c0f24dde310b6a867dd96c"
+    },
+    {
+      "file": "docs/produccion/RESULTADOS_VALIDACION.md",
+      "exists": true,
+      "sha256": "fc9a21dedfcb54028c15d469729bae48e5914f5ac8c45b6af3966cf54012707b"
+    },
+    {
+      "file": "docs/produccion/SPRINT6_REVIEW_RETROSPECTIVA.md",
+      "exists": true,
+      "sha256": "f721c7b251b502fbcd7514c275da212a9368c178e5346040052fb08646f929c3"
+    }
+  ]
+}

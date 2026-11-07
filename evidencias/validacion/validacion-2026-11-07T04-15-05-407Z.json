@@ -1,0 +1,21 @@
+{
+  "proyecto": "DMV Suministros e Ingeniería - APF3",
+  "base_url": "http://localhost:3000",
+  "ejecutado_en": "2026-11-07T04:15:05.407Z",
+  "nota": "Servidor no disponible",
+  "total": 1,
+  "aprobadas": 0,
+  "fallidas": 1,
+  "omitidas": 0,
+  "resultados": [
+    {
+      "name": "API Health disponible",
+      "ok": false,
+      "expected": "200",
+      "actual": "ERROR",
+      "detail": "fetch failed",
+      "status": "PASS",
+      "fecha": "2026-11-07T04:15:05.406Z"
+    }
+  ]
+}

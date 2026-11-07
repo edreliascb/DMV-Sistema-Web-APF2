@@ -1,0 +1,44 @@
+{
+  "name": "dmv-sistema-web-apf2",
+  "version": "1.0.0",
+  "description": "Sistema web para DMV Suministros e Ingeniería - APF3",
+  "main": "backend/app.js",
+  "scripts": {
+    "start": "node backend/app.js",
+    "dev": "node --watch backend/app.js",
+    "test": "node --test backend/tests/estructura.test.js backend/tests/robustez.test.js",
+    "validar": "node backend/tests/validar-apf3.js",
+    "evidencia:despliegue": "node backend/deployment/generar-evidencia.js",
+    "sunat:verificar": "node backend/scripts/verificar-sunat.js",
+    "migrar": "node backend/migrations/apf3.migration.js",
+    "whatsapp:verificar": "node backend/scripts/verificar-whatsapp.js",
+    "whatsapp:configurar": "node backend/scripts/configurar-whatsapp.js",
+    "gre:verificar": "node backend/scripts/verificar-gre.js",
+    "produccion:verificar": "node backend/deployment/validar-produccion.js",
+    "integridad:verificar": "node backend/deployment/verificar-integridad.js",
+    "backup:bd": "node backend/deployment/backup-base-datos.js",
+    "robustez:aplicar": "node backend/migrations/robustez-empresarial.migration.js",
+    "robustez:revertir": "node backend/migrations/revertir-robustez-empresarial.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "msnodesqlv8": "^5.5.0",
+    "node-forge": "^1.4.3",
+    "xml-crypto": "^6.4.0"
+  },
+  "allowScripts": {
+    "msnodesqlv8@5.5.0": true,
+    "bcrypt@6.0.0": true
+  }
+}

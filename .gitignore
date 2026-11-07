@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Logs / SO
+*.log
+.DS_Store
+Thumbs.db
+
+# Certificados y claves privadas
+certs/*
+!certs/LEEME.txt
+
+# Archivos runtime generados por integraciones
+storage/*
+!storage/.gitkeep
+
+# Backups temporales / saneamiento
+*.backup-*
+*.bak
+*.tmp
+DMV_RESPALDO_FASE1_*/
+
+# Artefactos temporales de editores
+.vscode/*.log

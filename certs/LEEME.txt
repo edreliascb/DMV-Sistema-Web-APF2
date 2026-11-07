@@ -1,0 +1,20 @@
+CERTIFICADO DIGITAL SUNAT
+=========================
+
+Coloca aquí únicamente en la PC autorizada de la empresa el certificado .p12 o .pfx.
+Ejemplo:
+
+certs/dmv-certificado.p12
+
+NO incluyas el certificado en ZIP de entrega, GitHub, Drive público o capturas.
+NO compartas la contraseña del certificado ni la Clave SOL.
+
+Después configura en .env:
+SUNAT_CERT_P12=certs/dmv-certificado.p12
+SUNAT_CERT_PASSWORD=...
+
+Primero usa SUNAT_MODE=BETA y ejecuta:
+npm run sunat:verificar
+
+Solo después de validar con la empresa y SUNAT cambia a:
+SUNAT_MODE=PRODUCCION
