@@ -27,3 +27,5 @@ DMV_RESPALDO_FASE1_*/
 
 # Artefactos temporales de editores
 .vscode/*.log
+
+backend/config/db.windows.backup.js

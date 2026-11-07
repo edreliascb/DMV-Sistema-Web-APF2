@@ -1,133 +1,164 @@
 require('dotenv').config();
 
-const sql =
-    require('msnodesqlv8');
-
+const sql = require('mssql');
 
 /* =========================================================
    VARIABLES DE ENTORNO
    ========================================================= */
 
-const SERVER =
-    String(
-        process.env.DB_SERVER || ''
-    ).trim();
+const SERVER = String(process.env.DB_SERVER || '').trim();
+const DATABASE = String(process.env.DB_DATABASE || '').trim();
+const USER = String(process.env.DB_USER || '').trim();
+const PASSWORD = String(process.env.DB_PASSWORD || '');
+const PORT = Number(process.env.DB_PORT || 1433);
 
-
-const DATABASE =
-    String(
-        process.env.DB_DATABASE || ''
-    ).trim();
-
-
-/* =========================================================
-   VALIDACIÓN
-   ========================================================= */
-
-if (
-    !SERVER
-) {
-
-    throw new Error(
-        'DB_SERVER no está configurado en el archivo .env'
-    );
-
+if (!SERVER) {
+    throw new Error('DB_SERVER no está configurado');
 }
 
-
-if (
-    !DATABASE
-) {
-
-    throw new Error(
-        'DB_DATABASE no está configurado en el archivo .env'
-    );
-
+if (!DATABASE) {
+    throw new Error('DB_DATABASE no está configurado');
 }
 
+if (!USER) {
+    throw new Error('DB_USER no está configurado');
+}
+
+if (!PASSWORD) {
+    throw new Error('DB_PASSWORD no está configurado');
+}
 
 /* =========================================================
-   CONEXIÓN SQL SERVER
+   CONFIGURACIÓN AZURE SQL / RENDER
    ========================================================= */
 
-const connectionString =
-    `Driver={ODBC Driver 18 for SQL Server};` +
-    `Server=${SERVER};` +
-    `Database=${DATABASE};` +
-    `Trusted_Connection=Yes;` +
-    `TrustServerCertificate=Yes;`;
+const config = {
+    server: SERVER,
+    database: DATABASE,
+    user: USER,
+    password: PASSWORD,
+    port: PORT,
 
+    options: {
+        encrypt: true,
+        trustServerCertificate: false
+    },
+
+    pool: {
+        max: 10,
+        min: 0,
+        idleTimeoutMillis: 30000
+    },
+
+    connectionTimeout: 30000,
+    requestTimeout: 30000
+};
+
+let poolPromise = null;
+
+function obtenerPool() {
+    if (!poolPromise) {
+        const pool = new sql.ConnectionPool(config);
+
+        poolPromise = pool.connect()
+            .then(() => {
+                console.log(`✅ SQL Server conectado: ${DATABASE}`);
+                return pool;
+            })
+            .catch((error) => {
+                poolPromise = null;
+                console.error('❌ Error de conexión SQL Server:', error.message);
+                throw error;
+            });
+    }
+
+    return poolPromise;
+}
+
+/* =========================================================
+   CONVERTIR ? A PARÁMETROS @p0, @p1...
+   Mantiene compatibilidad con el backend actual
+   ========================================================= */
+
+function convertirParametros(consulta, parametros) {
+    let indice = 0;
+    let resultado = '';
+    let dentroCadena = false;
+
+    for (let i = 0; i < consulta.length; i++) {
+        const caracter = consulta[i];
+
+        if (caracter === "'") {
+            if (dentroCadena && consulta[i + 1] === "'") {
+                resultado += "''";
+                i++;
+                continue;
+            }
+
+            dentroCadena = !dentroCadena;
+            resultado += caracter;
+            continue;
+        }
+
+        if (caracter === '?' && !dentroCadena) {
+            if (indice >= parametros.length) {
+                throw new Error(
+                    'La consulta contiene más ? que parámetros recibidos'
+                );
+            }
+
+            resultado += `@p${indice}`;
+            indice++;
+            continue;
+        }
+
+        resultado += caracter;
+    }
+
+    if (indice !== parametros.length) {
+        throw new Error(
+            `Cantidad de parámetros incorrecta. Consulta: ${indice}, recibidos: ${parametros.length}`
+        );
+    }
+
+    return resultado;
+}
 
 /* =========================================================
    EJECUTAR CONSULTA PARAMETRIZADA
    ========================================================= */
 
-function ejecutarConsulta(
-    consulta,
-    parametros = []
-) {
+async function ejecutarConsulta(consulta, parametros = []) {
+    try {
+        const pool = await obtenerPool();
+        const request = pool.request();
 
-    return new Promise(
-        (
-            resolve,
-            reject
-        ) => {
+        parametros.forEach((valor, indice) => {
+            request.input(`p${indice}`, valor === undefined ? null : valor);
+        });
 
-            sql.query(
-                connectionString,
-                consulta,
-                parametros,
+        const consultaConvertida =
+            convertirParametros(consulta, parametros);
 
-                (
-                    error,
-                    resultados
-                ) => {
+        const resultado =
+            await request.query(consultaConvertida);
 
-                    if (
-                        error
-                    ) {
-
-                        console.log('');
-
-                        console.log(
-                            '❌ Error ejecutando consulta SQL'
-                        );
-
-                        console.error(
-                            error.message ||
-                            error
-                        );
-
-                        reject(
-                            error
-                        );
-
-                        return;
-
-                    }
-
-
-                    resolve(
-                        resultados || []
-                    );
-
-                }
-            );
-
+        if (resultado.recordset) {
+            return resultado.recordset;
         }
-    );
 
+        return [];
+    } catch (error) {
+        console.error('');
+        console.error('❌ ERROR SQL');
+        console.error(error.message);
+        console.error('');
+
+        throw error;
+    }
 }
 
-
-/* =========================================================
-   EXPORTAR
-   ========================================================= */
-
 module.exports = {
-
     ejecutarConsulta,
-
-    connectionString
-
+    obtenerPool
 };
