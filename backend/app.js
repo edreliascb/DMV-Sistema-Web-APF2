@@ -122,6 +122,14 @@ const {
 
 app.disable('x-powered-by');
 
+/*
+ * Render trabaja detrás de un proxy inverso.
+ * Esto permite que Express y express-rate-limit
+ * interpreten correctamente X-Forwarded-For
+ * y la IP real del cliente.
+ */
+app.set('trust proxy', 1);
+
 
 /* =========================================================
    HELMET
@@ -1163,3 +1171,4 @@ module.exports = {
     app,
     server
 };
+
