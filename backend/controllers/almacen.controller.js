@@ -66,7 +66,10 @@ async function actualizarAlmacen(req,res){
 
 async function listarExistencias(req,res){
   try{
-    await asegurarEsquemaAlmacen(); const id=entero(req.query.id_almacen),buscar=`%${String(req.query.buscar||'').trim()}%`;
+    const filtro=req.query.id_almacen;
+    const id=filtro===undefined||filtro===''?0:entero(filtro);
+    if (id===null||id<0||id>2147483647||Array.isArray(filtro)||typeof filtro==='object') return res.status(400).json({success:false,mensaje:'Almacén inválido'});
+    await asegurarEsquemaAlmacen(); const buscar=`%${String(req.query.buscar||'').trim()}%`;
     const rows=await ejecutarConsulta(`
       SELECT s.id_almacen,a.codigo codigo_almacen,a.nombre almacen,s.id_producto,p.codigo,p.nombre,c.nombre categoria,
              s.stock,p.stock stock_total,p.stock_minimo,
