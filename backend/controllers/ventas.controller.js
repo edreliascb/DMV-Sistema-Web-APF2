@@ -733,11 +733,18 @@ async function crearVentaDesdeCotizacion(
                 END;
 
 
+                -- Mantener bloqueadas las filas de productos hasta el COMMIT.
+                DECLARE @stock_guard DECIMAL(38,0);
+                SELECT @stock_guard = SUM(CONVERT(DECIMAL(38,0), p.stock))
+                FROM DetalleCotizacion dc WITH (HOLDLOCK)
+                INNER JOIN Productos p WITH (UPDLOCK, HOLDLOCK) ON p.id_producto = dc.id_producto
+                WHERE dc.id_cotizacion = @id_cotizacion;
+
                 IF EXISTS
                 (
                     SELECT 1
-                    FROM DetalleCotizacion dc
-                    INNER JOIN Productos p
+                    FROM DetalleCotizacion dc WITH (HOLDLOCK)
+                    INNER JOIN Productos p WITH (UPDLOCK, HOLDLOCK)
                         ON p.id_producto = dc.id_producto
                     WHERE dc.id_cotizacion = @id_cotizacion
                       AND
@@ -753,6 +760,10 @@ async function crearVentaDesdeCotizacion(
                 END;
 
 
+                IF NOT EXISTS (SELECT 1 FROM DetalleCotizacion WITH (HOLDLOCK) WHERE id_cotizacion=@id_cotizacion)
+                    THROW 50003, 'Cotizacion sin productos', 1;
+                IF EXISTS (SELECT id_producto FROM DetalleCotizacion WITH (HOLDLOCK) WHERE id_cotizacion=@id_cotizacion GROUP BY id_producto HAVING COUNT(*)>1)
+                    THROW 50003, 'Detalle duplicado; revise la cotizacion', 1;
                 IF @metodo_pago <> 'CREDITO'
                 BEGIN
 
@@ -1293,10 +1304,14 @@ async function crearVentaDesdeServicio(
                 )
                     THROW 52003, 'El servicio ya tiene una venta asociada', 1;
 
+                DECLARE @stock_guard DECIMAL(38,0);
+                SELECT @stock_guard = SUM(CONVERT(DECIMAL(38,0), p.stock))
+                FROM @items i INNER JOIN Productos p WITH (UPDLOCK, HOLDLOCK) ON p.id_producto=i.id_producto;
+
                 IF EXISTS (
                     SELECT 1
                     FROM @items i
-                    LEFT JOIN Productos p
+                    LEFT JOIN Productos p WITH (UPDLOCK, HOLDLOCK)
                         ON p.id_producto = i.id_producto
                     WHERE p.id_producto IS NULL
                        OR p.estado = 0
@@ -1306,7 +1321,7 @@ async function crearVentaDesdeServicio(
                 IF EXISTS (
                     SELECT 1
                     FROM @items i
-                    INNER JOIN Productos p
+                    INNER JOIN Productos p WITH (UPDLOCK, HOLDLOCK)
                         ON p.id_producto = i.id_producto
                     WHERE p.stock < i.cantidad
                 )

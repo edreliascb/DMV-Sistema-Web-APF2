@@ -133,6 +133,8 @@ function moduloDesdeRuta(ruta = '') {
     const texto = String(ruta).toLowerCase();
 
     const modulos = [
+        ['/api/empresa-perfil', 'CONFIGURACION EMPRESARIAL'],
+        ['/api/resumenes-sunat', 'RESUMENES SUNAT'],
         ['/api/clientes', 'CLIENTES'],
         ['/api/productos', 'INVENTARIO'],
         ['/api/categorias', 'CATEGORIAS'],
@@ -155,7 +157,17 @@ function moduloDesdeRuta(ruta = '') {
         ['/api/finanzas', 'FINANZAS'],
         ['/api/rendimiento-tecnicos', 'RENDIMIENTO TECNICOS'],
         ['/api/abastecimiento', 'ABASTECIMIENTO'],
-        ['/api/almacen', 'ALMACEN']
+        ['/api/almacen', 'ALMACEN'],
+        ['/api/fichas-dmv', 'FICHAS TECNICAS'],
+        ['/api/calidad-dmv', 'CONTROL DE CALIDAD'],
+        ['/api/evaluacion-proveedores-dmv', 'EVALUACION PROVEEDORES'],
+        ['/api/crm-dmv', 'CRM EMPRESARIAL'],
+        ['/api/despachos-dmv', 'DESPACHOS Y DISTRIBUCION'],
+        ['/api/activos-dmv', 'GESTION DE ACTIVOS'],
+        ['/api/rrhh-dmv', 'RECURSOS HUMANOS'],
+        ['/api/documentos-dmv', 'GESTION DOCUMENTAL'],
+        ['/api/taller-dmv', 'TALLER INDUSTRIAL'],
+        ['/api/proyectos-dmv', 'PROYECTOS DE INGENIERIA']
     ];
 
     const encontrado =
@@ -197,21 +209,8 @@ function accionDesdePeticion(req) {
 
 
 function obtenerIp(req) {
-
-    const reenviada =
-        req.headers['x-forwarded-for'];
-
-    if (reenviada) {
-        return String(reenviada)
-            .split(',')[0]
-            .trim();
-    }
-
-    return (
-        req.ip ||
-        req.socket?.remoteAddress ||
-        null
-    );
+    // Usar la IP resuelta por Express según su configuración de proxy.
+    return req.ip || req.socket?.remoteAddress || null;
 }
 
 
@@ -224,12 +223,12 @@ function middlewareAuditoria(req, res, next) {
         String(req.originalUrl || '');
 
     /*
-     * No registramos lecturas GET/HEAD/OPTIONS para no llenar la bitácora.
+     * Solo registramos lecturas GET/HEAD denegadas a usuarios autenticados.
      * El login se registra desde auth.controller.js para distinguir éxito y fallo.
      * La propia auditoría queda excluida para evitar recursividad.
      */
     if (
-        ['GET', 'HEAD', 'OPTIONS'].includes(metodo) ||
+        metodo === 'OPTIONS' ||
         ruta.startsWith('/api/auth/login') ||
         ruta.startsWith('/api/auditoria') ||
         !ruta.startsWith('/api/')
@@ -244,12 +243,15 @@ function middlewareAuditoria(req, res, next) {
             const usuario =
                 req.usuario || {};
 
+            const lectura = ['GET', 'HEAD'].includes(metodo);
+            if (lectura && !(usuario.id_usuario && res.statusCode === 403)) return;
+
             registrarAuditoria({
                 id_usuario: usuario.id_usuario,
                 usuario: usuario.usuario,
                 rol: usuario.rol,
                 modulo: moduloDesdeRuta(ruta),
-                accion: accionDesdePeticion(req),
+                accion: res.statusCode === 403 ? 'ACCESO DENEGADO' : accionDesdePeticion(req),
                 metodo,
                 ruta: ruta.split('?')[0],
                 detalle:

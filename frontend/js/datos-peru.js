@@ -111,218 +111,202 @@
         );
 
 
-    if (
-        tipoDocumentoCliente &&
-        numeroDocumentoCliente &&
-        nombreCliente
-    ) {
+    /* DMV Paso 10: un SOLO botón, con verificación FD opcional y explícita
+       cuando el cliente existente todavía tiene un nombre de demostración. */
+    if (tipoDocumentoCliente && numeroDocumentoCliente && nombreCliente) {
+        const clienteIdCampo = document.getElementById('clienteId');
+        const modalCliente = document.getElementById('clienteModal');
+        const esEdicion = () => Boolean(String(clienteIdCampo?.value || '').trim());
+        // Estos son marcadores de PRUEBA, no nombres reales verificados.
+        function nombreDePrueba(valor) {
+            const n = String(valor || '').normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/\s+/g, ' ').trim().toUpperCase();
+            return !n || [
+                /^CLIENTE PRUEBA(?:\b|$)/,
+                /^CLIENTE WEB(?:\b|$)/,
+                /^CLIENTE (?:DE )?DEMO(?:\b|$)/,
+                /^DEMO(?:\b|$)/,
+                /^USUARIO (?:DE )?PRUEBA(?:\b|$)/,
+                /^USUARIO DEMO(?:\b|$)/,
+                /^NOMBRE (?:EJEMPLO|DE PRUEBA)(?:\b|$)/,
+                /^PERSONA (?:DE )?PRUEBA(?:\b|$)/
+            ].some(r => r.test(n));
+        }
+        const etiquetaConsulta = (tipo) => {
+            if (tipo === 'RUC') return 'Consultar RUC';
+            if (esEdicion()) {
+                return nombreDePrueba(nombreCliente.value)
+                    ? 'Consultar DNI real (5 créditos FD)'
+                    : 'Consultar DNI (0 créditos FD)';
+            }
+            return 'Consultar DNI (5 créditos FD)';
+        };
+        let consultaSecuencia = 0;
+        let resultadoFDPendienteGuardar = false;
 
-        const controlesCliente =
-            crearBotonConsulta({
-                id: 'btnConsultarDocumentoCliente',
-                texto: 'Consultar documento',
-                contenedor:
-                    numeroDocumentoCliente.parentElement,
-                onClick:
-                    async () => {
+        const controlesCliente = crearBotonConsulta({
+            id: 'btnConsultarDocumentoCliente',
+            texto: 'Consultar documento',
+            contenedor: numeroDocumentoCliente.parentElement,
+            onClick: async () => {
+                const tipo = String(tipoDocumentoCliente.value || '').toUpperCase();
+                const numero = soloDigitos(numeroDocumentoCliente.value);
+                const idAlIniciar = String(clienteIdCampo?.value || '');
+                const nombreAlIniciar = nombreCliente.value;
+                const secuencia = ++consultaSecuencia;
+                if (!['DNI', 'RUC'].includes(tipo)) {
+                    mostrarEstado(controlesCliente.estado,
+                        'La consulta automática está disponible para DNI y RUC.', 'warning');
+                    return;
+                }
+                const longitud = tipo === 'DNI' ? 8 : 11;
+                if (numero.length !== longitud) {
+                    mostrarEstado(controlesCliente.estado,
+                        `${tipo} debe contener ${longitud} dígitos.`, 'error');
+                    return;
+                }
+                const sigueMismoFormulario = () =>
+                    secuencia === consultaSecuencia &&
+                    String(clienteIdCampo?.value || '') === idAlIniciar &&
+                    String(tipoDocumentoCliente.value || '').toUpperCase() === tipo &&
+                    soloDigitos(numeroDocumentoCliente.value) === numero &&
+                    (!modalCliente || !modalCliente.classList.contains('hidden'));
 
-                        const tipo =
-                            String(
-                                tipoDocumentoCliente.value || ''
-                            ).toUpperCase();
+                try {
+                    controlesCliente.boton.disabled = true;
+                    controlesCliente.boton.textContent = 'Consultando...';
+                    mostrarEstado(controlesCliente.estado, 'Consultando datos...', 'info');
+                    const verificarNombre = tipo === 'DNI' && esEdicion() &&
+                        nombreDePrueba(nombreAlIniciar);
+                    const url = `/datos-peru/${tipo.toLowerCase()}/${numero}` +
+                        (verificarNombre
+                            ? `?verificar_nombre=1&cliente_id=${encodeURIComponent(idAlIniciar)}`
+                            : '');
+                    const respuesta = await apiFetch(url);
+                    if (!sigueMismoFormulario()) return; // No modificar otro cliente abierto.
+                    const datos = respuesta?.datos || {};
+                    // Importante: un cliente EXISTENTE también puede haber sido
+                    // verificado ahora mediante Codart. Esa respuesta no es local.
+                    const origenLocal = respuesta?.api_consultada === false && (
+                        respuesta?.origen === 'AZURE_SQL' ||
+                        datos.modo === 'BASE_LOCAL' || datos.fuente === 'AZURE_SQL'
+                    );
 
-                        const numero =
-                            soloDigitos(
-                                numeroDocumentoCliente.value
-                            );
-
-
-                        if (
-                            tipo !== 'DNI' &&
-                            tipo !== 'RUC'
-                        ) {
-
-                            mostrarEstado(
-                                controlesCliente.estado,
-                                'La consulta automática está disponible para DNI y RUC.',
-                                'warning'
-                            );
-
-                            return;
-                        }
-
-
-                        const longitud =
-                            tipo === 'DNI'
-                                ? 8
-                                : 11;
-
-
-                        if (
-                            numero.length !== longitud
-                        ) {
-
-                            mostrarEstado(
-                                controlesCliente.estado,
-                                `${tipo} debe contener ${longitud} dígitos.`,
-                                'error'
-                            );
-
-                            return;
-                        }
-
-
-                        try {
-
-                            controlesCliente.boton.disabled = true;
-                            controlesCliente.boton.textContent =
-                                'Consultando...';
-
-                            mostrarEstado(
-                                controlesCliente.estado,
-                                'Consultando datos...',
-                                'info'
-                            );
-
-
-                            const respuesta =
-                                await apiFetch(
-                                    `/datos-peru/${tipo.toLowerCase()}/${numero}`
-                                );
-
-                            const datos =
-                                respuesta.datos || {};
-
-
-                            numeroDocumentoCliente.value =
-                                datos.documento || numero;
-
-                            nombreCliente.value =
-                                datos.nombre_completo ||
-                                datos.razon_social ||
-                                nombreCliente.value;
-
-
-                            if (
-                                tipo === 'RUC' &&
-                                direccionCliente
-                            ) {
-
-                                direccionCliente.value =
-                                    datos.direccion ||
-                                    direccionCliente.value;
+                    if (origenLocal) {
+                        // Un registro ya existe: no reemplazar correcciones manuales en edición.
+                        // NUNCA afirmar que Codart validó el nombre guardado en Azure SQL.
+                        if (esEdicion()) {
+                            mostrarEstado(controlesCliente.estado,
+                                datos.nombre_de_prueba
+                                    ? 'Nombre de prueba guardado en DMV. Consulta con Codart para corregirlo.'
+                                    : 'Datos cargados desde Azure SQL · 0 créditos FD.',
+                                datos.nombre_de_prueba ? 'warning' : 'info');
+                        } else {
+                            nombreCliente.value = datos.nombre_completo || datos.razon_social || nombreCliente.value;
+                            if (tipo === 'RUC' && direccionCliente) {
+                                direccionCliente.value = datos.direccion || direccionCliente.value;
                             }
-
-
-                            const detalleFiscal =
-                                [
-                                    datos.estado
-                                        ? `Estado: ${datos.estado}`
-                                        : '',
-                                    datos.condicion
-                                        ? `Condición: ${datos.condicion}`
-                                        : ''
-                                ]
-                                    .filter(Boolean)
-                                    .join(' · ');
-
-
-                            if (
-                                datos.modo === 'SIMULACION'
-                            ) {
-
-                                mostrarEstado(
-                                    controlesCliente.estado,
-                                    `SIMULACIÓN: datos de demostración${detalleFiscal ? ` · ${detalleFiscal}` : ''}. Configure DECOLECTA_TOKEN para consulta real.`,
-                                    'warning'
-                                );
-
-                            } else {
-
-                                mostrarEstado(
-                                    controlesCliente.estado,
-                                    `Datos obtenidos correctamente${detalleFiscal ? ` · ${detalleFiscal}` : ''}.`,
-                                    'success'
-                                );
-                            }
-
-
-                        } catch (error) {
-
-                            mostrarEstado(
-                                controlesCliente.estado,
-                                error.message ||
-                                'No se pudo consultar el documento.',
-                                'error'
-                            );
-
-                        } finally {
-
-                            controlesCliente.boton.disabled = false;
-                            controlesCliente.boton.textContent =
-                                tipo === 'DNI'
-                                    ? 'Consultar DNI'
-                                    : 'Consultar RUC';
+                            mostrarEstado(controlesCliente.estado,
+                                'Este cliente ya está registrado en DMV · 0 créditos FD. Selecciona Editar para corregirlo.',
+                                'warning');
                         }
+                        return;
                     }
-            });
 
+                    const nombreVerificado = String(datos.nombre_completo || datos.razon_social || '').trim();
+                    if (!nombreVerificado) {
+                        throw new Error('La consulta no devolvió un nombre o razón social. No se modificaron los datos.');
+                    }
+                    if (datos.documento && String(datos.documento) !== numero) {
+                        throw new Error('El documento devuelto no coincide con el solicitado.');
+                    }
+
+                    nombreCliente.value = nombreVerificado;
+                    if (tipo === 'RUC' && direccionCliente) {
+                        direccionCliente.value = datos.direccion || direccionCliente.value;
+                    }
+                    const detalleFiscal = [
+                        datos.estado ? `Estado: ${datos.estado}` : '',
+                        datos.condicion ? `Condición: ${datos.condicion}` : ''
+                    ].filter(Boolean).join(' · ');
+
+                    if (datos.modo === 'SIMULACION') {
+                        mostrarEstado(controlesCliente.estado,
+                            'SIMULACIÓN: datos ficticios; no es una consulta real.', 'warning');
+                    } else if (datos.modo === 'REAL' && respuesta?.api_consultada !== false) {
+                        const consumo = datos.tipo_saldo === 'FD_CREDITS' &&
+                            datos.creditos_fd_descontados != null &&
+                            Number.isFinite(Number(datos.creditos_fd_descontados))
+                            ? ` · Créditos FD reportados: ${datos.creditos_fd_descontados}` : '';
+                        mostrarEstado(controlesCliente.estado,
+                            `Nombre obtenido de Codart${consumo}. Revisa y pulsa Guardar cliente.`,
+                            'success');
+                        // Un clic, una consulta: evitar otra consulta FD innecesaria
+                        // mientras el formulario contiene el resultado pendiente de guardar.
+                        resultadoFDPendienteGuardar = true;
+                    } else {
+                        mostrarEstado(controlesCliente.estado,
+                            'Se completaron datos, pero no se confirmó consulta real a Codart.', 'warning');
+                    }
+                } catch (error) {
+                    if (sigueMismoFormulario()) {
+                        mostrarEstado(controlesCliente.estado,
+                            error?.message || 'No se pudo consultar el documento.', 'error');
+                    }
+                } finally {
+                    controlesCliente.boton.disabled = resultadoFDPendienteGuardar;
+                    if (sigueMismoFormulario()) {
+                        controlesCliente.boton.textContent = resultadoFDPendienteGuardar
+                            ? 'Nombre cargado · Guarda el cliente'
+                            : etiquetaConsulta(tipo);
+                    } else {
+                        actualizarConsultaCliente();
+                    }
+                }
+            }
+        });
 
         function actualizarConsultaCliente() {
-
-            if (!controlesCliente) {
-                return;
-            }
-
-            const tipo =
-                String(
-                    tipoDocumentoCliente.value || ''
-                ).toUpperCase();
-
-
-            if (
-                tipo === 'DNI' ||
-                tipo === 'RUC'
-            ) {
-
-                controlesCliente.boton.classList.remove(
-                    'hidden'
-                );
-
-                controlesCliente.estado.classList.remove(
-                    'hidden'
-                );
-
-                controlesCliente.boton.textContent =
-                    tipo === 'DNI'
-                        ? 'Consultar DNI'
-                        : 'Consultar RUC';
-
-                numeroDocumentoCliente.maxLength =
-                    tipo === 'DNI'
-                        ? 8
-                        : 11;
-
+            if (!controlesCliente) return;
+            const tipo = String(tipoDocumentoCliente.value || '').toUpperCase();
+            if (tipo === 'DNI' || tipo === 'RUC') {
+                controlesCliente.boton.classList.remove('hidden');
+                controlesCliente.estado.classList.remove('hidden');
+                if (!controlesCliente.boton.disabled) {
+                    controlesCliente.boton.textContent = etiquetaConsulta(tipo);
+                }
+                numeroDocumentoCliente.maxLength = tipo === 'DNI' ? 8 : 11;
             } else {
-
-                controlesCliente.boton.classList.add(
-                    'hidden'
-                );
-
-                controlesCliente.estado.classList.add(
-                    'hidden'
-                );
-
+                controlesCliente.boton.classList.add('hidden');
+                controlesCliente.estado.classList.add('hidden');
                 numeroDocumentoCliente.maxLength = 20;
             }
         }
 
-
-        tipoDocumentoCliente.addEventListener(
-            'change',
-            actualizarConsultaCliente
-        );
-
+        function limpiarConsultaAnterior() {
+            ++consultaSecuencia;  // Invalida resultado de una consulta pendiente.
+            resultadoFDPendienteGuardar = false;
+            mostrarEstado(controlesCliente.estado, '', 'info');
+            controlesCliente.boton.disabled = false;
+            actualizarConsultaCliente();
+        }
+        tipoDocumentoCliente.addEventListener('change', limpiarConsultaAnterior);
+        numeroDocumentoCliente.addEventListener('input', limpiarConsultaAnterior);
+        nombreCliente.addEventListener('input', () => {
+            // Se prioriza siempre lo que escribe la persona. Evita que una
+            // respuesta tardía sobreescriba su corrección manual.
+            ++consultaSecuencia;
+            mostrarEstado(controlesCliente.estado, '', 'info');
+            if (!resultadoFDPendienteGuardar) actualizarConsultaCliente();
+        });
+        // app.js abre el mismo modal tanto para nuevo como editar.
+        // Borrar un éxito anterior al cambiar entre clientes.
+        if (modalCliente && typeof MutationObserver === 'function') {
+            new MutationObserver(() => limpiarConsultaAnterior()).observe(modalCliente, {
+                attributes: true, attributeFilter: ['class']
+            });
+        }
         actualizarConsultaCliente();
     }
 
@@ -387,7 +371,7 @@
 
                             mostrarEstado(
                                 controlesProveedor.estado,
-                                'Consultando SUNAT...',
+                                'Consultando RUC...',
                                 'info'
                             );
 
@@ -437,7 +421,7 @@
 
                                 mostrarEstado(
                                     controlesProveedor.estado,
-                                    `SIMULACIÓN: datos de demostración${detalle ? ` · ${detalle}` : ''}. Configure DECOLECTA_TOKEN para consulta real.`,
+                                    `SIMULACIÓN: datos de demostración${detalle ? ` · ${detalle}` : ''}. Pide al administrador activar Codart para la consulta real.`,
                                     'warning'
                                 );
 

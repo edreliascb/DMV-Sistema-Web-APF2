@@ -140,4 +140,12 @@ router.delete(
 );
 
 
+
+/* Paso 7: eliminar definitivamente solo clientes sin referencias, ADMINISTRADOR. */
+router.delete('/:id/permanente', verificarToken, permitirRoles('ADMINISTRADOR'),
+    require('../controllers/clientes-eliminar.controller').eliminarClienteDefinitivamente);
+
+/* Paso 8: volver a ACTIVAR un cliente inactivo - solo ADMINISTRADOR. */
+router.patch('/:id/activar', verificarToken, permitirRoles('ADMINISTRADOR'),
+    require('../controllers/clientes-reactivar.controller').reactivarCliente);
 module.exports = router;

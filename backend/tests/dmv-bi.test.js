@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),v=require('../services/dmv-bi.service');const date=new Date('2026-12-01T03:00:00Z');
+test('Lima y periodos cerrados',()=>{const p=v.periodo(3,date);assert.equal(p.hasta,'2026-11-01');assert.equal(p.desde,'2026-08-01');assert.equal(p.anterior,'2026-05-01');assert.equal(p.claves.length,6);});
+test('cruce de año',()=>assert.equal(v.periodo(12,new Date('2026-01-10')).anterior,'2024-01-01'));
+test('periodo inválido',()=>assert.throws(()=>v.periodo(4,date)));
+test('sin denominador',()=>{assert.equal(v.ratio(0,0),null);assert.equal(v.cambio(10,0),null);});
+test('variación y proporción',()=>{assert.ok(Math.abs(v.cambio(120,100)-20)<1e-10);assert.equal(v.ratio(2,8),25);});
+test('meses sin registros',()=>{const p=v.periodo(3,date);assert.deepEqual(v.mensual([],p)[0],{mes:'2026-05',total:0,cantidad:0});});
+test('resumen y ticket',()=>{const p=v.periodo(3,date),s=v.mensual([{mes:'2026-05',total:100,cantidad:1},{mes:'2026-09',total:200,cantidad:4}],p),r=v.resumen(s,p);assert.equal(r.ticket,50);assert.equal(r.variacion,100);});
+test('dato ausente no equivale a cero',()=>assert.throws(()=>v.num(null)));
+test('consultas solo lectura y parámetros',()=>{const q=v.consultas(v.periodo(6,date));assert.equal(Object.keys(q).length,7);for(const [sql,p] of Object.values(q)){assert.match(sql,/^SELECT/);assert.equal((sql.match(/\?/g)||[]).length,p.length);}});
+test('falla parcial no se convierte en cero',async()=>{const r=await v.generar(async sql=>{if(sql.includes('FROM dbo.Ventas WHERE'))throw Error('SQL');if(sql.includes('EXISTS_V'))return [{total:8,convertidas:2}];if(sql.includes('DmvInspecciones'))return [{inspecciones:1,unidades:10,defectos:2}];return [];},3,date);assert.equal(r.ventas,null);assert.equal(r.datos.conversion.tasa,25);assert.equal(r.datos.calidad.tasa,20);assert.ok(r.noDisponibles.includes('ventas'));});
+test('sin operaciones',async()=>{const r=await v.generar(async sql=>sql.includes('EXISTS_V')?[{total:0,convertidas:0}]:sql.includes('DmvInspecciones')?[{inspecciones:0,unidades:0,defectos:0}]:[],6,date);assert.equal(r.ventas.actual.total,0);assert.equal(r.ventas.ticket,null);assert.equal(r.datos.calidad.tasa,null);assert.equal(r.noDisponibles.length,0);});

@@ -1,0 +1,15 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),v=require('../services/dmv-taller-centro.service');
+const b={id_servicio:'2',fecha:'2027-01-20',actividad:'Revisión motor',detalle:'Revisar vibraciones'};
+test('programación válida',()=>a.deepEqual(v.programar(b),{...b,id_servicio:2}));
+test('ID inválido',()=>a.throws(()=>v.programar({...b,id_servicio:'1 OR 1=1'})));
+test('fecha imposible',()=>a.throws(()=>v.programar({...b,fecha:'2027-02-30'})));
+test('actividad obligatoria',()=>a.throws(()=>v.programar({...b,actividad:' '})));
+test('detalle obligatorio',()=>a.throws(()=>v.programar({...b,detalle:''})));
+test('sin caracteres de control',()=>a.throws(()=>v.programar({...b,detalle:'x\u0000'})));
+test('paginación',()=>a.deepEqual(v.filtro({pagina:'2',buscar:' motor '}),{buscar:'motor',pagina:2,offset:30}));
+test('página fuera de rango',()=>a.throws(()=>v.filtro({pagina:0})));
+test('búsqueda excesiva',()=>a.throws(()=>v.filtro({buscar:'a'.repeat(101)})));
+test('cierre realizado',()=>a.deepEqual(v.cerrar({estado:'REALIZADO',resultado:'OK'}),{estado:'REALIZADO',resultado:'OK'}));
+test('cancelación exige motivo',()=>a.throws(()=>v.cerrar({estado:'CANCELADO',resultado:''})));
+test('rechazar reapertura',()=>a.throws(()=>v.cerrar({estado:'PROGRAMADO',resultado:'x'})));

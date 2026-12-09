@@ -84,28 +84,43 @@
                         <span class="section-label">
                             FACTURACIÓN ELECTRÓNICA
                         </span>
-                        <h1>Comprobantes SUNAT</h1>
+                        <h1>Facturación electrónica SUNAT</h1>
                         <p>
-                            Emisión de boletas y facturas electrónicas,
-                            generación XML/PDF y control del estado de envío.
+                            Administración del emisor y gestión de comprobantes electrónicos.
                         </p>
                     </div>
 
-                    <button
-                        id="btnEmitirComprobante"
-                        class="btn-primary"
-                    >
-                        + Emitir comprobante
-                    </button>
                 </div>
 
 
+                <style>
+                    #dmvSunatTabs{display:flex;flex-wrap:wrap;gap:8px;padding:6px;background:#eaf0f6;border:1px solid #dce6ef;border-radius:13px;margin:0 0 22px}
+                    #dmvSunatTabs button{border:0;border-radius:9px;padding:13px 19px;background:transparent;color:#52677e;font:inherit;font-weight:700;cursor:pointer;text-align:left;flex:1;min-width:200px}
+                    #dmvSunatTabs button[aria-selected="true"]{background:#fff;color:#154d79;box-shadow:0 1px 5px #183b6020}
+                    #dmvSunatTabs button:focus-visible{outline:2px solid #427eae;outline-offset:2px}
+                    #dmvSunatTabs [hidden],#dmvSunatDocumentos[hidden],#dmvSunatConfiguracion[hidden]{display:none!important}
+                    #dmvSunatDocumentos .dmv-doc-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+                    #dmvSunatDocumentos .dmv-doc-heading h2{margin:0 0 5px;color:#15344f;font-size:20px}
+                    #dmvSunatDocumentos .dmv-doc-heading p{margin:0;color:#627489;font-size:13px}
+                </style>
+                <div id="dmvSunatTabs" role="tablist" aria-label="Facturación electrónica">
+                    <button type="button" id="dmvTabComprobantes" role="tab" aria-controls="dmvSunatDocumentos" aria-selected="true">Comprobantes SUNAT</button>
+                    <button type="button" id="dmvTabConfiguracion" role="tab" aria-controls="dmvSunatConfiguracion" aria-selected="false" tabindex="-1" hidden>Configuración de facturación electrónica</button>
+                </div>
+                <div id="dmvSunatConfiguracion" role="tabpanel" aria-labelledby="dmvTabConfiguracion" hidden></div>
+                <div id="dmvSunatDocumentos" role="tabpanel" aria-labelledby="dmvTabComprobantes">
+                    <div class="dmv-doc-heading"><div><h2>Comprobantes SUNAT</h2><p>Emisión, seguimiento y descarga de documentos electrónicos.</p></div><button
+                        id="btnEmitirComprobante" disabled title="Emisión tributaria bloqueada"
+                        class="btn-primary"
+                    >
+                        + Emitir comprobante
+                    </button></div>
                 <div
                     id="sunatModoBanner"
                     class="module-message success"
                     style="margin-bottom:20px;"
                 >
-                    Consultando configuración SUNAT...
+                    Producción pendiente de habilitación. Emisión bloqueada.
                 </div>
 
 
@@ -221,6 +236,7 @@
                         <strong id="totalComprobantesTabla">0</strong>
                         comprobante(s)
                     </div>
+                </div>
                 </div>
             </section>
 
@@ -381,6 +397,31 @@
     const tbody =
         $s('comprobantesTableBody');
 
+    const puedeConfigurar = () => String(usuarioActualSUNAT()?.rol || '').toUpperCase() === 'ADMINISTRADOR';
+    function seleccionarPestana(configuracion = false) {
+        const admin = puedeConfigurar();
+        const config = configuracion && admin;
+        const tabDocs = $s('dmvTabComprobantes'), tabConfig = $s('dmvTabConfiguracion');
+        tabConfig.hidden = !admin;
+        tabDocs.setAttribute('aria-selected', String(!config));
+        tabConfig.setAttribute('aria-selected', String(config));
+        tabDocs.tabIndex = config ? -1 : 0;
+        tabConfig.tabIndex = config ? 0 : -1;
+        $s('dmvSunatDocumentos').hidden = config;
+        $s('dmvSunatConfiguracion').hidden = !config;
+        if (config) window.dmvPanelFiscal?.();
+        else window.dmvFiscalCerrar?.();
+    }
+    $s('dmvTabComprobantes').addEventListener('click', () => seleccionarPestana(false));
+    $s('dmvTabConfiguracion').addEventListener('click', () => seleccionarPestana(true));
+    $s('dmvSunatTabs').addEventListener('keydown', e => {
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key) || !puedeConfigurar()) return;
+        e.preventDefault();
+        const config = e.key === 'End' || (e.key !== 'Home' && e.target.id === 'dmvTabComprobantes');
+        seleccionarPestana(config);
+        $s(config ? 'dmvTabConfiguracion' : 'dmvTabComprobantes').focus();
+    });
+
     let comprobantesActuales = [];
     let comprobanteDetalleId = null;
 
@@ -417,22 +458,10 @@
             return;
         }
 
-        const modo =
-            String(config.modo || 'BETA');
+        banner.className = 'module-message message-error';
+        banner.textContent = 'Producción pendiente de habilitación. Consulta los comprobantes históricos. El administrador debe completar la configuración y validar el emisor antes de emitir.';
+        const emitir=$s('btnEmitirComprobante');if(emitir){emitir.disabled=true;emitir.title='Emisión tributaria bloqueada';}
 
-        if (modo === 'PRODUCCION') {
-            banner.className =
-                'module-message message-error';
-
-            banner.textContent =
-                'SUNAT PRODUCCIÓN activo: los comprobantes se envían al receptor oficial y tienen efecto tributario real. Verifica RUC, serie, certificado y datos antes de enviar.';
-        } else {
-            banner.className =
-                'module-message message-success';
-
-            banner.textContent =
-                'SUNAT BETA oficial activo: se utiliza el servicio real de pruebas de SUNAT, sin efecto tributario. Cuando la empresa autorice producción, configura SUNAT_MODE=PRODUCCION.';
-        }
     }
 
 
@@ -794,6 +823,7 @@
 
             const botonEnviar =
                 $s('btnEnviarSunatDetalle');
+            botonEnviar.disabled=true;botonEnviar.title='Emisión tributaria bloqueada';
 
             botonEnviar.classList.toggle(
                 'hidden',
@@ -978,7 +1008,7 @@
 
             if (titulo) {
                 titulo.textContent =
-                    'Comprobantes SUNAT';
+                    'Facturación electrónica SUNAT';
             }
 
             $s('btnEmitirComprobante')?.classList.toggle(
@@ -986,6 +1016,7 @@
                 !puedeEmitir()
             );
 
+            seleccionarPestana(false);
             cargarComprobantes();
         }
     );
@@ -1002,6 +1033,7 @@
                     boton.addEventListener(
                         'click',
                         () => {
+                            window.dmvFiscalCerrar?.();
                             section.classList.add(
                                 'hidden'
                             );

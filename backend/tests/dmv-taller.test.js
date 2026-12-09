@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test'),a=require('node:assert/strict'),v=require('../services/dmv-taller.service');
+const r={tipo:'DIAGNOSTICO',detalle:'Falla de rodamiento\nRevisar eje'};const c={tipo:'REPUESTO',descripcion:'Rodamiento',id_producto:'2',cantidad:'2.125',unitario:'10.25',fecha:'2026-12-08'};
+test('diagnóstico multilínea',()=>a.deepEqual(v.registro(r),{...r,garantia_hasta:null}));
+test('registro vacío',()=>a.throws(()=>v.registro({...r,detalle:' '})));
+test('registro tipo inválido',()=>a.throws(()=>v.registro({...r,tipo:'X'})));
+test('garantía con fecha válida',()=>a.equal(v.registro({...r,tipo:'GARANTIA',garantia_hasta:'2027-01-01'}).garantia_hasta,'2027-01-01'));
+test('garantía exige fecha',()=>a.throws(()=>v.registro({...r,tipo:'GARANTIA'})));
+test('fecha de garantía inválida',()=>a.throws(()=>v.registro({...r,tipo:'GARANTIA',garantia_hasta:'2027-02-30'})));
+test('fecha ajena a garantía',()=>a.throws(()=>v.registro({...r,garantia_hasta:'2027-01-01'})));
+test('costo exacto y referencia',()=>a.deepEqual(v.costo(c),{...c,id_producto:2}));
+test('sin repuesto de catálogo',()=>a.equal(v.costo({...c,id_producto:''}).id_producto,null));
+test('cantidad cero',()=>a.throws(()=>v.costo({...c,cantidad:0})));
+test('importe negativo',()=>a.throws(()=>v.costo({...c,unitario:-1})));
+test('producto no corresponde a mano de obra',()=>a.throws(()=>v.costo({...c,tipo:'MANO_OBRA'})));
+test('id inválido',()=>a.throws(()=>v.id('1 OR 1=1')));
+test('reglas de estados',()=>{for(const e of ['PENDIENTE','ASIGNADO','EN PROCESO'])a.equal(v.permisoEstado(e,'COSTO'),true);a.equal(v.permisoEstado('FINALIZADO','GARANTIA'),true);a.equal(v.permisoEstado('FINALIZADO','COSTO'),false);a.equal(v.permisoEstado('CANCELADO','GARANTIA'),false);});

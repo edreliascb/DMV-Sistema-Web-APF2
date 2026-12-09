@@ -29,3 +29,29 @@ DMV_RESPALDO_FASE1_*/
 .vscode/*.log
 
 backend/config/db.windows.backup.js
+
+# DMV - Archivos confidenciales
+*.bacpac
+*.dacpac
+*.bak
+*.p12
+*.pfx
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+respaldos/
+backups/
+certs/
+
+# DMV - Respaldos e instaladores locales
+/respaldo-codart/
+/INSTALAR_PASO5.ps1
+/INSTALAR_PASO6.ps1
+/LEEME_PRIMERO.md
+/LEEME_PRIMERO.txt
+*.zip
+*.rar
+*.7z
+*.log

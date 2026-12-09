@@ -1,0 +1,17 @@
+const test=require('node:test'),assert=require('node:assert/strict'),v=require('../services/dmv-proyectos.service');
+const p={nombre:'Instalación',descripcion:'Alcance',id_cliente:1,id_responsable:2,inicio:'2026-12-08',fin:'2027-01-05',presupuesto:'4500.50'};
+test('proyecto valido',()=>assert.equal(v.proyecto(p).presupuesto,'4500.50'));
+test('cliente no numerico',()=>assert.throws(()=>v.proyecto({...p,id_cliente:'1 OR 1=1'})));
+test('responsable obligatorio',()=>assert.throws(()=>v.proyecto({...p,id_responsable:null})));
+test('fecha imposible',()=>assert.throws(()=>v.proyecto({...p,inicio:'2026-02-30'})));
+test('fin anterior',()=>assert.throws(()=>v.proyecto({...p,fin:'2026-01-01'})));
+test('presupuesto negativo',()=>assert.throws(()=>v.proyecto({...p,presupuesto:-1})));
+test('presupuesto con demasiados decimales',()=>assert.throws(()=>v.proyecto({...p,presupuesto:'12.345'})));
+test('avance valido y limites',()=>{assert.equal(v.avance(0),0);assert.equal(v.avance(100),100);assert.throws(()=>v.avance(101));assert.throws(()=>v.avance(12.5));assert.throws(()=>v.avance('50'));});
+test('actividad fechas y nombre',()=>{assert.equal(v.actividad(p).nombre,p.nombre);assert.throws(()=>v.actividad({...p,nombre:''}));});
+const c={tipo:'MATERIAL',descripcion:'Rodamiento',id_producto:1,cantidad:'2.500',unitario:'30.00',fecha:'2026-12-08'};
+test('costo material valido',()=>assert.equal(v.costo(c).cantidad,'2.500'));
+test('costo cantidad cero',()=>assert.throws(()=>v.costo({...c,cantidad:0})));
+test('producto incompatible con mano de obra',()=>assert.throws(()=>v.costo({...c,tipo:'MANO_OBRA'})));
+test('costo sin producto',()=>assert.equal(v.costo({...c,id_producto:''}).id_producto,null));
+test('estados terminales y flujo',()=>{assert.deepEqual(v.transiciones.FINALIZADO,[]);assert.deepEqual(v.transiciones.CANCELADO,[]);assert.ok(v.transiciones.EN_CURSO.includes('FINALIZADO'));assert.ok(!v.transiciones.PLANIFICADO.includes('FINALIZADO'));assert.throws(()=>v.estado('PENDIENTE'));});

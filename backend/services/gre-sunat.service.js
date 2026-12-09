@@ -1,3 +1,5 @@
+const { bloquearEmision } = require('./entrega-fiscal.service');
+const { fiscal: perfilFiscal, solActual } = require('./empresa-perfil.service');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -13,22 +15,27 @@ function fecha(v=new Date()) { const d=new Date(v); return Number.isNaN(d.getTim
 function hora(v=new Date()) { const d=new Date(v); return Number.isNaN(d.getTime())?'00:00:00':d.toISOString().slice(11,19); }
 function absRuta(v) { if(!v) return ''; return path.isAbsolute(v)?v:path.resolve(process.cwd(),v); }
 
+function credencialesSolGRE(){
+  // Una pareja explícita GRE tiene prioridad; nunca mezclar una clave con otro usuario.
+  if(process.env.GRE_SOL_USUARIO || process.env.GRE_SOL_CLAVE) return {usuario:String(process.env.GRE_SOL_USUARIO||'').trim(),clave:String(process.env.GRE_SOL_CLAVE||'')};
+  return solActual();
+}
 function obtenerConfiguracionGRE() {
   const modo = String(process.env.GRE_MODE || 'VALIDACION_LOCAL').trim().toUpperCase();
   const clientId = String(process.env.GRE_CLIENT_ID || '').trim();
   const certPath = absRuta(process.env.SUNAT_CERT_P12 || '');
   return {
     modo: modo === 'PRODUCCION' ? 'PRODUCCION' : 'VALIDACION_LOCAL',
-    ruc: String(process.env.SUNAT_RUC || '').trim(),
-    razon_social: String(process.env.SUNAT_RAZON_SOCIAL || '').trim(),
-    nombre_comercial: String(process.env.SUNAT_NOMBRE_COMERCIAL || '').trim(),
-    direccion: String(process.env.SUNAT_DIRECCION || '').trim(),
-    ubigeo: String(process.env.SUNAT_UBIGEO || '').trim(),
+    ruc: perfilFiscal().ruc,
+    razon_social: perfilFiscal().razon_social,
+    nombre_comercial: perfilFiscal().nombre_comercial,
+    direccion: perfilFiscal().direccion,
+    ubigeo: perfilFiscal().ubigeo,
     serie_remitente: String(process.env.GRE_SERIE_REMITENTE || 'T001').trim().toUpperCase(),
     client_id_configurado: Boolean(clientId),
     client_secret_configurado: Boolean(String(process.env.GRE_CLIENT_SECRET || '').trim()),
-    sol_usuario_configurado: Boolean(String(process.env.GRE_SOL_USUARIO || process.env.SUNAT_SOL_USUARIO || '').trim()),
-    sol_clave_configurada: Boolean(String(process.env.GRE_SOL_CLAVE || process.env.SUNAT_SOL_CLAVE || '').trim()),
+    sol_usuario_configurado: Boolean(String(credencialesSolGRE().usuario || '').trim()),
+    sol_clave_configurada: Boolean(String(credencialesSolGRE().clave || '').trim()),
     certificado_configurado: Boolean(certPath && fs.existsSync(certPath)),
     api_base: String(process.env.GRE_API_BASE || 'https://api-cpe.sunat.gob.pe/v1/contribuyente/gem').replace(/\/$/,''),
     token_scope: String(process.env.GRE_TOKEN_SCOPE || 'https://api-cpe.sunat.gob.pe').trim(),
@@ -97,6 +104,7 @@ ${lineas}
 }
 
 function firmarXMLGRE(xml) {
+    bloquearEmision();
   const mat=cargarCertificado();
   const sig=new SignedXml({privateKey:mat.privateKeyPem,publicCert:mat.certPem,canonicalizationAlgorithm:'http://www.w3.org/TR/2001/REC-xml-c14n-20010315',signatureAlgorithm:'http://www.w3.org/2001/04/xmldsig-more#rsa-sha256'});
   sig.addReference({xpath:"/*[local-name(.)='DespatchAdvice']",transforms:['http://www.w3.org/2000/09/xmldsig#enveloped-signature','http://www.w3.org/TR/2001/REC-xml-c14n-20010315'],digestAlgorithm:'http://www.w3.org/2001/04/xmlenc#sha256',isEmptyUri:true});
@@ -119,8 +127,8 @@ async function obtenerTokenGRE() {
   const c=obtenerConfiguracionGRE();
   const val=validarConfiguracionGRE({produccion:true});
   if(!val.ok) throw Object.assign(new Error(`Configuración GRE incompleta: ${val.faltantes.join(', ')}`),{status:409,code:'GRE_CONFIG_INCOMPLETA'});
-  const solUsuario=String(process.env.GRE_SOL_USUARIO || process.env.SUNAT_SOL_USUARIO || '').trim();
-  const solClave=String(process.env.GRE_SOL_CLAVE || process.env.SUNAT_SOL_CLAVE || '').trim();
+  const solUsuario=String(credencialesSolGRE().usuario || '').trim();
+  const solClave=String(credencialesSolGRE().clave || '').trim();
   const params=new URLSearchParams({grant_type:'password',scope:c.token_scope,client_id:String(process.env.GRE_CLIENT_ID||''),client_secret:String(process.env.GRE_CLIENT_SECRET||''),username:`${c.ruc}${solUsuario}`,password:solClave});
   const r=await fetch(c.token_url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:params,signal:AbortSignal.timeout(30000)});
   const data=await r.json().catch(()=>({}));
@@ -129,6 +137,7 @@ async function obtenerTokenGRE() {
 }
 
 async function enviarGRE({guia,xml}) {
+    bloquearEmision();
   const c=obtenerConfiguracionGRE();
   if(c.modo!=='PRODUCCION') throw Object.assign(new Error('GRE está en VALIDACION_LOCAL. Para transmitir a SUNAT configure GRE_MODE=PRODUCCION y credenciales API SOL.'),{status:409,code:'GRE_NO_PRODUCCION'});
   const token=await obtenerTokenGRE();
@@ -145,6 +154,7 @@ async function enviarGRE({guia,xml}) {
 }
 
 async function consultarTicketGRE(ticket) {
+    bloquearEmision();
   const c=obtenerConfiguracionGRE();
   if(c.modo!=='PRODUCCION') throw Object.assign(new Error('La consulta de ticket GRE requiere GRE_MODE=PRODUCCION.'),{status:409,code:'GRE_NO_PRODUCCION'});
   const token=await obtenerTokenGRE();

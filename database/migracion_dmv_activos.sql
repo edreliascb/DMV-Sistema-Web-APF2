@@ -1,0 +1,10 @@
+SET XACT_ABORT ON; SET NOCOUNT ON;
+BEGIN TRY BEGIN TRAN;
+DECLARE @lock INT; EXEC @lock=sys.sp_getapplock @Resource='DMV_ACTIVOS_SCHEMA_V1',@LockMode='Exclusive',@LockOwner='Transaction',@LockTimeout=10000;
+IF @lock<0 THROW 52200,'No se obtuvo bloqueo.',1;
+IF OBJECT_ID('dbo.Usuarios','U') IS NULL OR OBJECT_ID('dbo.DmvTrabajadores','U') IS NULL THROW 52201,'Falta migracion RRHH.',1;
+IF OBJECT_ID('dbo.DmvActivos','U') IS NULL
+CREATE TABLE dbo.DmvActivos(id_activo INT IDENTITY PRIMARY KEY,codigo VARCHAR(30) NOT NULL UNIQUE,nombre NVARCHAR(160) NOT NULL,tipo VARCHAR(25) NOT NULL,marca NVARCHAR(80) NOT NULL,modelo NVARCHAR(80) NOT NULL,serie NVARCHAR(100) NOT NULL,ubicacion NVARCHAR(120) NOT NULL,id_trabajador INT NULL REFERENCES dbo.DmvTrabajadores(id_trabajador),estado VARCHAR(20) NOT NULL,adquisicion DATE NULL,costo DECIMAL(12,2) NOT NULL,vida_meses INT NULL,ultimo_mantenimiento DATE NULL,proximo_mantenimiento DATE NULL,version INT NOT NULL DEFAULT 1,creado DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),actualizado DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),CONSTRAINT CK_DmvActivo CHECK(tipo IN('MAQUINARIA','HERRAMIENTA','VEHICULO','EQUIPO_INFORMATICO','MOBILIARIO','OTRO') AND estado IN('OPERATIVO','MANTENIMIENTO','FUERA_SERVICIO','BAJA') AND costo>=0 AND (vida_meses IS NULL OR vida_meses BETWEEN 1 AND 1200) AND (ultimo_mantenimiento IS NULL OR proximo_mantenimiento IS NULL OR proximo_mantenimiento>ultimo_mantenimiento) AND (estado<>'BAJA' OR (id_trabajador IS NULL AND proximo_mantenimiento IS NULL))));
+IF OBJECT_ID('dbo.DmvActivoEventos','U') IS NULL
+CREATE TABLE dbo.DmvActivoEventos(id_evento BIGINT IDENTITY PRIMARY KEY,id_activo INT NOT NULL REFERENCES dbo.DmvActivos(id_activo),version INT NOT NULL,accion VARCHAR(15) NOT NULL,estado VARCHAR(20) NOT NULL,ubicacion NVARCHAR(120) NOT NULL,id_trabajador INT NULL REFERENCES dbo.DmvTrabajadores(id_trabajador),nota NVARCHAR(300) NOT NULL,id_usuario INT NOT NULL REFERENCES dbo.Usuarios(id_usuario),fecha DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),CONSTRAINT UQ_DmvActivoEvento UNIQUE(id_activo,version));
+COMMIT; END TRY BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; THROW; END CATCH;

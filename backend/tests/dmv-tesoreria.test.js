@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const s=require('../services/dmv-tesoreria.service');
+const fecha=new Date('2026-12-09T00:30:00Z');
+test('corte de Lima y cambio de año',()=>{const p=s.periodo(3,new Date('2027-01-01T02:00:00Z'));assert.equal(p.hoy,'2026-12-31');assert.deepEqual(p.claves,['2026-10','2026-11','2026-12']);});
+test('periodo de 12 meses',()=>{const p=s.periodo(12,fecha);assert.equal(p.desde,'2026-01-01');assert.equal(p.hoy,'2026-12-08');});
+test('rechaza periodo arbitrario',()=>assert.throws(()=>s.periodo(99,fecha)));
+test('antigüedad conserva categorías vacías',()=>{const r=s.antiguedad([{tipo:'COBRAR',tramo:'VENCIDO_1_30',cantidad:2,importe:'123.45'}]);assert.equal(r.COBRAR.VENCIDO_1_30.importe,123.45);assert.equal(r.PAGAR.SIN_FECHA.importe,0);assert.equal(Object.keys(r.COBRAR).length,6);});
+test('antigüedad rechaza datos inválidos',()=>{assert.throws(()=>s.antiguedad([{tipo:'COBRAR',tramo:'INEXISTENTE',cantidad:1,importe:9}]));assert.throws(()=>s.antiguedad([{tipo:'PAGAR',tramo:'SIN_FECHA',cantidad:1,importe:null}]));});
+test('serie mensual rellena meses sin movimientos',()=>{const r=s.serie([{mes:'2026-12',ingresos:100.11,egresos:20.09}],['2026-11','2026-12']);assert.deepEqual(r,[{mes:'2026-11',ingresos:0,egresos:0,neto:0},{mes:'2026-12',ingresos:100.11,egresos:20.09,neto:80.02}]);});
+test('serie no convierte dato faltante a cero',()=>assert.throws(()=>s.serie([{mes:'2026-12',ingresos:null,egresos:1}],['2026-12'])));
+test('consultas son de lectura, parámetros coinciden',()=>{for(const [sql,args] of Object.values(s.consultas(s.periodo(6,fecha)))){assert.doesNotMatch(sql,/\b(INSERT|UPDATE|DELETE|MERGE|ALTER|CREATE|DROP|TRUNCATE|EXEC)\b/i);assert.equal((sql.match(/\?/g)||[]).length,args.length);}});
+test('fecha de vencimiento no depende del estado parcial',()=>{const q=s.consultas(s.periodo(6,fecha)).antiguedad[0];assert.doesNotMatch(q,/estado_pago/);assert.match(q,/vencimiento IS NULL/);assert.match(q,/DATEADD\(day,-30/);assert.match(q,/saldo>0/);assert.match(q,/COMPLETADA/);});
+test('falla parcial no se muestra como cero',async()=>{let i=0;const r=await s.generar(async()=>{if(++i===1)throw Error('SQL');return [];},3,fecha);assert.equal(r.datos.antiguedad,null);assert.deepEqual(r.noDisponibles,['antiguedad']);assert.equal(r.datos.flujo.length,3);});
+test('consultas vacías correctas producen saldos cero',async()=>{const r=await s.generar(async()=>[],6,fecha);assert.deepEqual(r.noDisponibles,[]);assert.equal(r.datos.antiguedad.COBRAR.HOY_7.importe,0);assert.equal(r.datos.flujo.length,6);});
+test('ruta nueva requiere administrador y no almacena en caché',()=>{const code=fs.readFileSync(path.join(__dirname,'../routes/finanzas.routes.js'),'utf8');assert.match(code,/router\.get\('\/tesoreria',verificarToken,permitirRoles\('ADMINISTRADOR'\)/);assert.match(code,/Cache-Control','no-store'/);assert.match(code,/router\.post\('\/cuentas-cobrar\/:id\/pagos'/);});
+test('pestañas existentes y nueva permanecen en el mismo módulo',()=>{const code=fs.readFileSync(path.join(__dirname,'../../frontend/js/finanzas.js'),'utf8');for(const id of ['tabCobrar','tabPagar','tabCuadre','tabTesoreria','finTesoreriaPanel'])assert.equal((code.match(new RegExp('id="'+id+'"','g'))||[]).length,1);assert.match(code,/\/finanzas\/tesoreria\?meses=/);assert.match(code,/esc\(c\)/);});

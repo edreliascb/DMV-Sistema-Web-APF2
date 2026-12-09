@@ -16,4 +16,17 @@ router.get('/cuentas-cobrar/:id/pagos',verificarToken,adminVentasCaja,c.historia
 router.get('/cuentas-pagar/:id/pagos',verificarToken,adminCaja,c.historialPagosProveedor);
 router.get('/cuadre/actual',verificarToken,adminCaja,c.obtenerCuadreActual);
 
+// Panel financiero de solo lectura, restringido a administradores.
+router.get('/tesoreria',verificarToken,permitirRoles('ADMINISTRADOR'),async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  const meses=req.query.meses===undefined?6:Number(req.query.meses);
+  if(![3,6,12].includes(meses))return res.status(400).json({success:false,mensaje:'Selecciona 3, 6 o 12 meses.'});
+  try {const {generar}=require('../services/dmv-tesoreria.service');const {ejecutarConsulta}=require('../config/db');return res.json(await generar(ejecutarConsulta,meses));}
+  catch(_){return res.status(500).json({success:false,mensaje:'No se pudo cargar tesorería.'});}
+});
+router.get('/trazabilidad',verificarToken,permitirRoles('ADMINISTRADOR'),async(req,res)=>{
+  res.set('Cache-Control','no-store');
+  try{const {trazabilidad}=require('../services/dmv-orquestacion.service');const {ejecutarConsulta}=require('../config/db');res.json(await trazabilidad(ejecutarConsulta));}
+  catch(_){res.status(500).json({success:false,mensaje:'No se pudo verificar trazabilidad; revisa el esquema y la conexión.'});}
+});
 module.exports=router;

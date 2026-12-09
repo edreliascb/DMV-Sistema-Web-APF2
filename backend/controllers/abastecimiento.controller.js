@@ -146,18 +146,21 @@ async function registrarRecepcion(req,res){
       const lote=String(item.lote||'').trim().slice(0,80)||null, serie=String(item.serie||'').trim().slice(0,120)||null;
       const vence=item.fecha_vencimiento&&/^\d{4}-\d{2}-\d{2}$/.test(String(item.fecha_vencimiento))?String(item.fecha_vencimiento):null;
       if(calidad==='OBSERVADO') observado=true;
-      normal.push({idDetalle,idProducto:Number(d.id_producto),cant,calidad,obs,lote,serie,vence});
+      normal.push({idDetalle,idProducto:Number(d.id_producto),cant,previo:Number(d.cantidad_recibida),calidad,obs,lote,serie,vence});
     }
     const idUsuario=Number(req.usuario.id_usuario); const estadoRecepcion=observado?'CON_OBSERVACIONES':'CONFORME';
     let sql=`SET XACT_ABORT ON; BEGIN TRY BEGIN TRANSACTION; DECLARE @idR INT; DECLARE @almPrincipal INT=(SELECT TOP 1 id_almacen FROM Almacenes WHERE es_principal=1);
       IF @almPrincipal IS NULL THROW 51020,'No existe almacén principal',1;
+      IF NOT EXISTS(SELECT 1 FROM OrdenesCompra WITH(UPDLOCK,HOLDLOCK) WHERE id_orden=? AND estado IN ('APROBADA','PARCIAL')) THROW 53104,'Orden no disponible',1;
       INSERT INTO RecepcionesCompra(id_orden,id_usuario,numero_guia,estado,observaciones) VALUES(?,?,?,?,?); SET @idR=SCOPE_IDENTITY();`;
-    const params=[idOrden,idUsuario,guia,estadoRecepcion,observaciones]; let idx=0;
+    const params=[idOrden,idOrden,idUsuario,guia,estadoRecepcion,observaciones]; let idx=0;
     for(const it of normal){ idx++; sql+=`
       DECLARE @s${idx} INT; DECLARE @wa${idx} INT;
       SELECT @s${idx}=stock FROM Productos WITH (UPDLOCK,ROWLOCK) WHERE id_producto=?;
       SELECT @wa${idx}=stock FROM StockAlmacen WITH(UPDLOCK,ROWLOCK) WHERE id_almacen=@almPrincipal AND id_producto=?;
-      UPDATE OrdenCompraDetalle SET cantidad_recibida=cantidad_recibida+? WHERE id_detalle=?;
+      IF @s${idx} IS NULL OR @wa${idx} IS NULL THROW 53104,'Stock no inicializado',1;
+      UPDATE OrdenCompraDetalle SET cantidad_recibida=cantidad_recibida+? WHERE id_detalle=? AND id_orden=? AND cantidad_recibida=? AND cantidad_recibida+?<=cantidad_solicitada;
+      IF @@ROWCOUNT<>1 THROW 53104,'La recepcion cambio; recargue la orden',1;
       INSERT INTO RecepcionCompraDetalle(id_recepcion,id_detalle_orden,id_producto,cantidad_recibida,estado_calidad,observacion,lote,serie,fecha_vencimiento) VALUES(@idR,?,?,?,?,?,?,?,?);
       EXEC sys.sp_set_session_context @key=N'DMV_SKIP_ALMACEN_SYNC',@value=1;
       UPDATE StockAlmacen SET stock=stock+?,fecha_actualizacion=GETDATE() WHERE id_almacen=@almPrincipal AND id_producto=?;
@@ -168,7 +171,7 @@ async function registrarRecepcion(req,res){
       IF ? IS NOT NULL OR ? IS NOT NULL INSERT INTO TrazabilidadInventario(id_movimiento_almacen,lote,serie,fecha_vencimiento,cantidad) VALUES(@ma${idx},?,?,?,?);
       INSERT INTO KardexInventario(id_producto,id_usuario,tipo_movimiento,cantidad,stock_anterior,stock_nuevo,referencia_tipo,referencia_id,descripcion,fecha)
       VALUES(?,?,'ENTRADA_RECEPCION',?,@s${idx},@s${idx}+?,'RECEPCION_COMPRA',@idR,CONCAT('Recepción de orden #',?),GETDATE());`;
-      params.push(it.idProducto,it.idProducto,it.cant,it.idDetalle,it.idDetalle,it.idProducto,it.cant,it.calidad,it.obs,it.lote,it.serie,it.vence,it.cant,it.idProducto,it.cant,it.idProducto,it.idProducto,idUsuario,it.cant,it.cant,guia,it.lote,it.serie,it.lote,it.serie,it.vence,it.cant,it.idProducto,idUsuario,it.cant,it.cant,idOrden);
+      params.push(it.idProducto,it.idProducto,it.cant,it.idDetalle,idOrden,it.previo,it.cant,it.idDetalle,it.idProducto,it.cant,it.calidad,it.obs,it.lote,it.serie,it.vence,it.cant,it.idProducto,it.cant,it.idProducto,it.idProducto,idUsuario,it.cant,it.cant,guia,it.lote,it.serie,it.lote,it.serie,it.vence,it.cant,it.idProducto,idUsuario,it.cant,it.cant,idOrden);
     }
     sql+=`
       UPDATE OrdenesCompra SET estado=CASE WHEN NOT EXISTS(SELECT 1 FROM OrdenCompraDetalle WHERE id_orden=? AND cantidad_recibida<cantidad_solicitada) THEN 'RECIBIDA' ELSE 'PARCIAL' END,
@@ -177,7 +180,7 @@ async function registrarRecepcion(req,res){
     params.push(idOrden,idOrden,idOrden);
     const result=await ejecutarConsulta(sql,params);
     res.status(201).json({success:true,mensaje:'Recepción registrada, trazabilidad guardada e inventario actualizado',id_recepcion:Number(result[0]?.id_recepcion),estado:estadoRecepcion});
-  }catch(e){console.error(e);res.status(500).json({success:false,mensaje:'Error al registrar recepción'});}
+  }catch(e){if(Number(e.number)===53104)return res.status(409).json({success:false,mensaje:'La orden o el stock cambiaron. Recarga y verifica la recepción.'});console.error(e);res.status(500).json({success:false,mensaje:'Error al registrar recepción'});}
 }
 
 async function convertirRecepcionACompra(req,res){
@@ -202,18 +205,24 @@ async function convertirRecepcionACompra(req,res){
       ? `DATEADD(DAY,${diasCredito},CAST(GETDATE() AS DATE))`
       : 'NULL';
     let sql=`SET XACT_ABORT ON; BEGIN TRY BEGIN TRANSACTION; DECLARE @idC INT;
+      IF NOT EXISTS(SELECT 1 FROM RecepcionesCompra WITH(UPDLOCK,HOLDLOCK) WHERE id_recepcion=? AND id_compra IS NULL) THROW 53105,'Recepcion ya convertida',1;
+      ${idCaja?`DECLARE @cajaGuard INT=?, @saldoGuard DECIMAL(19,2), @montoGuard DECIMAL(12,2)=?;
+      SELECT @saldoGuard=saldo_inicial FROM Caja WITH(UPDLOCK,HOLDLOCK) WHERE id_caja=@cajaGuard AND estado='ABIERTA';
+      IF @saldoGuard IS NULL THROW 53103,'Caja cerrada',1;
+      SELECT @saldoGuard=@saldoGuard+ISNULL(SUM(CASE WHEN tipo_movimiento='INGRESO' THEN monto ELSE -monto END),0) FROM MovimientosCaja WITH(UPDLOCK,HOLDLOCK) WHERE id_caja=@cajaGuard;
+      IF @saldoGuard<@montoGuard THROW 53103,'Saldo insuficiente',1;`:''}
       INSERT INTO Compras(id_proveedor,id_usuario,fecha,subtotal,igv,total,metodo_pago,estado,total_pagado,saldo_pendiente,fecha_vencimiento,estado_pago,id_orden_compra,id_recepcion_compra,stock_aplicado)
       VALUES(?,?,GETDATE(),?,?,?,?,'REGISTRADA',?,?,${fechaVencimientoSql},?,?,?,1); SET @idC=SCOPE_IDENTITY();`;
-    const params=[Number(cab[0].id_proveedor),idUsuario,subtotal,igv,total,metodo,esCredito?0:total,esCredito?total:0,esCredito?'PENDIENTE':'PAGADO',Number(cab[0].id_orden),idRecepcion];
+    const params=[idRecepcion,...(idCaja?[idCaja,total]:[]),Number(cab[0].id_proveedor),idUsuario,subtotal,igv,total,metodo,esCredito?0:total,esCredito?total:0,esCredito?'PENDIENTE':'PAGADO',Number(cab[0].id_orden),idRecepcion];
     for(const d of det){ sql+=` INSERT INTO DetalleCompra(id_compra,id_producto,cantidad,costo_unitario,subtotal) VALUES(@idC,?,?,?,?);`; params.push(Number(d.id_producto),Number(d.cantidad_recibida),dinero(d.costo_unitario),dinero(Number(d.cantidad_recibida)*Number(d.costo_unitario))); }
     if(idCaja){
-      sql+=` INSERT INTO MovimientosCaja(id_caja,id_usuario,tipo_movimiento,concepto,monto,fecha,metodo_pago,referencia_tipo,referencia_id) VALUES(?,?,'EGRESO',CONCAT('Compra desde recepción #',?),?,GETDATE(),?,'COMPRA',@idC); UPDATE Caja SET saldo_final=ISNULL(saldo_final,saldo_inicial)-? WHERE id_caja=?;`;
-      params.push(idCaja,idUsuario,idRecepcion,total,metodo,total,idCaja);
+      sql+=` INSERT INTO MovimientosCaja(id_caja,id_usuario,tipo_movimiento,concepto,monto,fecha,metodo_pago,referencia_tipo,referencia_id) VALUES(?,?,'EGRESO',CONCAT('Compra desde recepción #',?),?,GETDATE(),?,'COMPRA',@idC); UPDATE Caja SET saldo_final=@saldoGuard-@montoGuard WHERE id_caja=@cajaGuard;`;
+      params.push(idCaja,idUsuario,idRecepcion,total,metodo);
     }
     sql+=` UPDATE RecepcionesCompra SET id_compra=@idC WHERE id_recepcion=?; COMMIT TRANSACTION; SELECT @idC id_compra; END TRY BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK; THROW; END CATCH;`; params.push(idRecepcion);
     const result=await ejecutarConsulta(sql,params);
     res.status(201).json({success:true,mensaje:'Recepción registrada como compra sin duplicar stock',id_compra:Number(result[0]?.id_compra),total,estado_pago:esCredito?'PENDIENTE':'PAGADO'});
-  }catch(e){console.error(e);res.status(500).json({success:false,mensaje:'Error al registrar la recepción como compra'});}
+  }catch(e){if([53103,53105].includes(Number(e.number)))return res.status(409).json({success:false,mensaje:'Recepción ya procesada o caja no disponible. Recarga antes de repetir.'});console.error(e);res.status(500).json({success:false,mensaje:'Error al registrar la recepción como compra'});}
 }
 
 async function registrarEvaluacion(req,res){

@@ -1,3 +1,5 @@
+const { bloquearEmision } = require('./entrega-fiscal.service');
+const { fiscal: perfilFiscal, solActual } = require('./empresa-perfil.service');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -50,36 +52,30 @@ function resolverRutaArchivo(valor) {
 }
 
 function obtenerConfiguracionSUNAT() {
-    const modoSolicitado = String(process.env.SUNAT_MODE || 'BETA')
-        .trim()
-        .toUpperCase();
-
-    const modo = ['BETA', 'PRODUCCION'].includes(modoSolicitado)
-        ? modoSolicitado
-        : 'BETA';
-
-    const endpoint = modo === 'PRODUCCION'
-        ? 'https://e-factura.sunat.gob.pe/ol-ti-itcpfegem/billService'
-        : 'https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService';
-
-    const certPath = resolverRutaArchivo(process.env.SUNAT_CERT_P12 || '');
+    // Entrega empresarial: ninguna conexión habilitada durante la incorporación.
+    const modo = 'PRODUCCION_PENDIENTE';
+    const endpoint = null;
 
     return {
         modo,
-        ruc: String(process.env.SUNAT_RUC || '').trim(),
-        razon_social: String(process.env.SUNAT_RAZON_SOCIAL || '').trim(),
-        nombre_comercial: String(process.env.SUNAT_NOMBRE_COMERCIAL || '').trim(),
-        direccion: String(process.env.SUNAT_DIRECCION || '').trim(),
-        ubigeo: String(process.env.SUNAT_UBIGEO || '').trim(),
-        serie_boleta: String(process.env.SUNAT_SERIE_BOLETA || 'B001').trim().toUpperCase(),
-        serie_factura: String(process.env.SUNAT_SERIE_FACTURA || 'F001').trim().toUpperCase(),
-        sol_usuario: String(process.env.SUNAT_SOL_USUARIO || '').trim(),
-        sol_clave_configurada: Boolean(String(process.env.SUNAT_SOL_CLAVE || '').trim()),
-        certificado_configurado: Boolean(certPath && fs.existsSync(certPath)),
-        certificado_ruta: certPath || null,
+        ruc: perfilFiscal().ruc,
+        razon_social: perfilFiscal().razon_social,
+        nombre_comercial: perfilFiscal().nombre_comercial,
+        direccion: perfilFiscal().direccion,
+        ubigeo: perfilFiscal().ubigeo,
+        departamento: perfilFiscal().departamento,
+        provincia: perfilFiscal().provincia,
+        distrito: perfilFiscal().distrito,
+        serie_boleta: perfilFiscal().serie_boleta.toUpperCase(),
+        serie_factura: perfilFiscal().serie_factura.toUpperCase(),
+        sol_usuario: "",
+        sol_clave_configurada: false,
+        certificado_configurado: false,
+        certificado_ruta: null,
         endpoint,
-        endpoint_wsdl: `${endpoint}?wsdl`,
-        integracion_real: true
+        endpoint_wsdl: null,
+        integracion_real: false,
+        emision_habilitada: false
     };
 }
 
@@ -309,6 +305,9 @@ function construirXMLUBL({ comprobante, venta, detalles, emisor }) {
                 <cac:RegistrationAddress>
                     <cbc:ID>${escaparXML(emisor.ubigeo)}</cbc:ID>
                     <cbc:AddressTypeCode>0000</cbc:AddressTypeCode>
+                    ${emisor.provincia ? `<cbc:CityName>${escaparXML(emisor.provincia)}</cbc:CityName>` : ""}
+                    ${emisor.departamento ? `<cbc:CountrySubentity>${escaparXML(emisor.departamento)}</cbc:CountrySubentity>` : ""}
+                    ${emisor.distrito ? `<cbc:District>${escaparXML(emisor.distrito)}</cbc:District>` : ""}
                     <cac:AddressLine>
                         <cbc:Line>${escaparXML(emisor.direccion)}</cbc:Line>
                     </cac:AddressLine>
@@ -357,6 +356,7 @@ ${lineas}
 }
 
 function firmarXML(xml) {
+    bloquearEmision();
     const material = cargarCertificadoP12();
 
     const sig = new SignedXml({
@@ -520,6 +520,7 @@ async function enviarSoapSUNAT({ endpoint, username, password, fileName, zipBuff
 }
 
 async function enviarComprobanteSUNAT({ comprobante, xml }) {
+    bloquearEmision();
     const config = obtenerConfiguracionSUNAT();
     const validacion = validarConfiguracionSUNAT();
 
@@ -541,7 +542,7 @@ async function enviarComprobanteSUNAT({ comprobante, xml }) {
     const zipBuffer = crearZipComprobante(nombreBase, xmlFirmado);
 
     const username = `${config.ruc}${config.sol_usuario}`;
-    const password = String(process.env.SUNAT_SOL_CLAVE || '');
+    const password = solActual().clave;
 
     const cdrZip = await enviarSoapSUNAT({
         endpoint: config.endpoint,
@@ -703,6 +704,7 @@ async function conReintentos(fn, opciones = {}) {
 }
 
 function firmarXMLResumenDiario(xml, signatureId) {
+    bloquearEmision();
     const material = cargarCertificadoP12();
     const sig = new SignedXml({
         privateKey: material.privateKeyPem,
@@ -840,7 +842,7 @@ function credencialesSUNAT() {
     return {
         config,
         username: `${config.ruc}${config.sol_usuario}`,
-        password: String(process.env.SUNAT_SOL_CLAVE || '')
+        password: solActual().clave
     };
 }
 
@@ -884,6 +886,7 @@ async function ejecutarSoap({ endpoint, soapAction, envelope }) {
 }
 
 async function enviarResumenSUNAT({ resumen, xml }) {
+    bloquearEmision();
     const validacion = validarConfiguracionSUNAT();
     if (!validacion.ok) {
         const detalles = validacion.faltantes?.length
@@ -932,6 +935,7 @@ async function enviarResumenSUNAT({ resumen, xml }) {
 }
 
 async function consultarTicketSUNAT(ticket) {
+    bloquearEmision();
     const validacion = validarConfiguracionSUNAT();
     if (!validacion.ok) {
         const error = new Error('La configuración SUNAT está incompleta para consultar el ticket.');

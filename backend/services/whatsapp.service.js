@@ -1,3 +1,4 @@
+const { telefonoActual } = require('./empresa-perfil.service');
 const crypto = require('crypto');
 
 function texto(valor) {
@@ -71,7 +72,23 @@ function normalizarTelefono(valor) {
     return numero;
 }
 
+async function verificarNumeroMeta(numero) {
+    const c=obtenerCredenciales();
+    if(!/^\d+$/.test(c.phoneNumberId)||!/^v\d+\.\d+$/.test(c.graph_version)||!c.accessToken)throw Object.assign(new Error('Configura Phone Number ID y Access Token en Render'),{status:409});
+    try {
+        const response=await fetch(`https://graph.facebook.com/${c.graph_version}/${c.phoneNumberId}?fields=display_phone_number`,{headers:{Authorization:`Bearer ${c.accessToken}`},signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw new Error('Meta no respondió correctamente');
+        const data=await response.json();const meta=String(data.display_phone_number||'').replace(/\D/g,'');
+        if(!meta)throw new Error('Meta no devolvió teléfono');
+        return {coincide:meta===numero,numero_meta:meta};
+    } catch {throw Object.assign(new Error('No se pudo verificar el número en Meta. Revisa permisos, token y Phone Number ID.'),{status:502});}
+}
 async function graphRequest(pathname, options = {}) {
+    const esperado=telefonoActual();
+    if(esperado && String(options.method||'GET').toUpperCase()==='POST'){
+        const verificado=await verificarNumeroMeta(esperado);
+        if(!verificado.coincide)throw Object.assign(new Error('El número empresarial no coincide con el remitente de Meta. Envío bloqueado.'),{status:409});
+    }
     const c = obtenerCredenciales();
     if (!c.phoneNumberId || !c.accessToken) {
         const error = new Error('WhatsApp Cloud API no está configurado.');
@@ -296,6 +313,7 @@ function verificarFirmaWebhook(rawBody, signature) {
 }
 
 module.exports = {
+    verificarNumeroMeta,
     obtenerConfiguracionWhatsApp,
     validarConfiguracionEnvio,
     normalizarTelefono,

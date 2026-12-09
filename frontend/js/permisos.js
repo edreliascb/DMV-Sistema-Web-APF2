@@ -12,6 +12,22 @@
     const permisosPorRol = {
 
         ADMINISTRADOR: [
+            'respaldos-dmv',
+            'portal-proveedores-dmv',
+            'portal-clientes-dmv',
+            'bi-dmv',
+            'calidad-dmv',
+            'evaluacion-proveedores-dmv',
+            'crm-dmv',
+            'despachos-dmv',
+            'activos-dmv',
+            'rrhh-dmv',
+            'documentos-dmv',
+            'fichas-dmv',
+            'proyectos-dmv',
+            'taller-dmv',
+            'mantenimiento-dmv',
+            'garantias-dmv',
             'dashboard',
             'solicitudes',
             'cambios',

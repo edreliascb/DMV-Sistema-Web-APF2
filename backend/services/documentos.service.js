@@ -1,3 +1,4 @@
+const { fiscal: perfilFiscal } = require('./empresa-perfil.service');
 function limpiarPdf(valor) {
     return String(valor ?? '')
         .normalize('NFKD')
@@ -52,9 +53,9 @@ function construirPdfLineas(lineas = []) {
 }
 
 function construirPdfCotizacion({ cotizacion, detalles }) {
-    const empresa = process.env.SUNAT_RAZON_SOCIAL || 'DMV SUMINISTROS E INGENIERIA';
-    const ruc = process.env.SUNAT_RUC || '';
-    const direccion = process.env.SUNAT_DIRECCION || '';
+    const empresa = perfilFiscal().razon_social || 'DMV SUMINISTROS E INGENIERIA';
+    const ruc = perfilFiscal().ruc;
+    const direccion = perfilFiscal().direccion;
     const lineas = [
         empresa,
         ruc ? `RUC: ${ruc}` : '',

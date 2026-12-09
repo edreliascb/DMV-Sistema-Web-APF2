@@ -1,0 +1,14 @@
+'use strict';const {test}=require('node:test');const a=require('node:assert/strict');const s=require('../services/dmv-alertas.service');
+const now=new Date('2026-12-09T02:00:00Z');
+test('fecha en Lima',()=>a.equal(s.hoy(now),'2026-12-08'));
+test('ocho categorías independientes',()=>a.equal(new Set(s.consultas(s.hoy(now)).map(x=>x.id)).size,8));
+test('consultas de lectura y parámetros completos',()=>{for(const x of s.consultas(s.hoy(now))){a.match(x.sql,/^SELECT /);a.doesNotMatch(x.sql,/\b(UPDATE|INSERT|DELETE|MERGE|DROP|EXEC)\b/i);a.equal((x.sql.match(/\?/g)||[]).length,x.args.length);}});
+test('cuentas únicamente pendientes',()=>{for(const x of s.consultas(s.hoy(now)).filter(x=>['cobros','pagos'].includes(x.id)))a.match(x.sql,/saldo_pendiente>0/);});
+test('garantías históricas vencidas excluidas',()=>{const x=s.consultas(s.hoy(now)).find(x=>x.id==='garantias');a.match(x.sql,/AND garantia_hasta>=CONVERT\(date,\?\)/);});
+test('proyectos no cerrados',()=>a.match(s.consultas(s.hoy(now)).find(x=>x.id==='proyectos').sql,/PLANIFICADO.*EN_CURSO.*PAUSADO/));
+test('conteos SQL bigint en texto',()=>a.equal(s.cantidad('12'),12));
+test('rechaza conteos desconocidos',()=>{for(const x of [null,undefined,'',-1,1.2,{},true,Infinity])a.throws(()=>s.cantidad(x));});
+test('total sin duplicación dentro de categoría',async()=>{const r=await s.generar(async()=>[{prioridad:2,proximos:1}],now);a.equal(r.total,24);a.equal(r.completo,true);});
+test('error parcial no se confunde con cero',async()=>{let i=0;const r=await s.generar(async()=>{if(++i===3)throw Error('db');return [{prioridad:1,proximos:0}];},now);a.equal(r.total,7);a.equal(r.completo,false);a.equal(r.categorias[2].prioridad,null);});
+test('cero confirmado',async()=>{const r=await s.generar(async()=>[{prioridad:0,proximos:0}],now);a.equal(r.total,0);a.equal(r.completo,true);});
+test('todo fallido no confirmado',async()=>{const r=await s.generar(async()=>{throw Error('db');},now);a.equal(r.total,0);a.equal(r.completo,false);});

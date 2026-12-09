@@ -85,44 +85,22 @@ async function fijarVencimiento(req,res,tipo){
 }
 
 async function registrarPago(req,res,tipo){
-  try{
+  try {
+    const { prepararPago } = require('../services/dmv-orquestacion.service');
+    const metodo=normalizarMetodoPago(req.body?.metodo_pago);
+    const plan=prepararPago(tipo,req.params.id,req.usuario.id_usuario,req.body,metodo);
+    if(!plan) return res.status(400).json({success:false,mensaje:'Datos inválidos. Recarga la cuenta antes de registrar el pago.'});
     await asegurarEsquemaFinanzas();
-    const id=Number(req.params.id); const monto=dinero(req.body.monto); const metodo=normalizarMetodoPago(req.body.metodo_pago); const obs=String(req.body.observacion||'').trim().slice(0,300);
-    if(!Number.isInteger(id)||id<=0||!Number.isFinite(monto)||monto<=0) return res.status(400).json({success:false,mensaje:'Datos de pago inválidos'});
-    if(!metodo||metodo==='CREDITO') return res.status(400).json({success:false,mensaje:'Seleccione un método de pago efectivo para registrar el abono'});
-    const idUsuario=Number(req.usuario.id_usuario);
-    const esVenta=tipo==='VENTA'; const tabla=esVenta?'Ventas':'Compras'; const pk=esVenta?'id_venta':'id_compra'; const pagos=esVenta?'PagosVentas':'PagosProveedores'; const pagoPk=esVenta?'id_pago_venta':'id_pago_proveedor'; const ref=esVenta?'VENTA_CREDITO':'COMPRA_CREDITO'; const mov=esVenta?'INGRESO':'EGRESO';
-    const entidad=await ejecutarConsulta(`SELECT ${pk} id,total,total_pagado,saldo_pendiente,estado_pago FROM ${tabla} WHERE ${pk}=?`,[id]);
-    if(!entidad.length) return res.status(404).json({success:false,mensaje:esVenta?'Venta no encontrada':'Compra no encontrada'});
-    const pendiente=dinero(entidad[0].saldo_pendiente);
-    if(pendiente<=0) return res.status(409).json({success:false,mensaje:'La operación ya está pagada'});
-    if(monto>pendiente) return res.status(400).json({success:false,mensaje:'El abono no puede superar el saldo pendiente',saldo_pendiente:pendiente});
-    const cajas=await ejecutarConsulta(`SELECT TOP 1 id_caja,saldo_inicial FROM Caja WHERE estado='ABIERTA' ORDER BY id_caja DESC`);
-    if(!cajas.length) return res.status(400).json({success:false,mensaje:'Debe existir una caja abierta para registrar el pago'});
-    const idCaja=Number(cajas[0].id_caja);
-    if(!esVenta){
-      const sal=await ejecutarConsulta(`SELECT ISNULL(SUM(CASE WHEN tipo_movimiento='INGRESO' THEN monto ELSE -monto END),0) neto FROM MovimientosCaja WHERE id_caja=?`,[idCaja]);
-      const disponible=dinero(Number(cajas[0].saldo_inicial)+Number(sal[0].neto||0));
-      if(monto>disponible) return res.status(400).json({success:false,mensaje:'Saldo insuficiente en caja',saldo_actual:disponible});
-    }
-    const totalPagado=dinero(Number(entidad[0].total_pagado||0)+monto); const nuevoPendiente=dinero(Number(entidad[0].total)-totalPagado); const nuevoEstado=nuevoPendiente<=0?'PAGADO':'PARCIAL';
-    const result=await ejecutarConsulta(`
-      SET XACT_ABORT ON; BEGIN TRY BEGIN TRANSACTION;
-      DECLARE @id_pago INT;
-      INSERT INTO ${pagos}(${pk},id_caja,id_usuario,metodo_pago,monto,observacion,fecha)
-      VALUES(?,?,?,?,?,?,GETDATE()); SET @id_pago=SCOPE_IDENTITY();
-      INSERT INTO MovimientosCaja(id_caja,id_usuario,tipo_movimiento,concepto,monto,fecha,metodo_pago,referencia_tipo,referencia_id)
-      VALUES(?,?,?,CONCAT(?,?,' - ',?),?,GETDATE(),?,?,?);
-      UPDATE ${tabla} SET total_pagado=?,saldo_pendiente=?,estado_pago=? WHERE ${pk}=?;
-      UPDATE Caja SET saldo_final = ISNULL(saldo_final,saldo_inicial) ${esVenta?'+':'-'} ? WHERE id_caja=?;
-      COMMIT TRANSACTION; SELECT @id_pago ${pagoPk};
-      END TRY BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK TRANSACTION; THROW; END CATCH;`,[
-        id,idCaja,idUsuario,metodo,monto,obs||null,
-        idCaja,idUsuario,mov,esVenta?'ABONO VENTA #':'PAGO COMPRA #',id,metodo,monto,metodo,ref,id,
-        totalPagado,nuevoPendiente,nuevoEstado,id,monto,idCaja
-      ]);
-    res.status(201).json({success:true,mensaje:esVenta?'Abono registrado correctamente':'Pago a proveedor registrado correctamente',pago:{id_pago:result[0]?.[pagoPk],monto,metodo_pago:metodo,total_pagado:totalPagado,saldo_pendiente:nuevoPendiente,estado_pago:nuevoEstado}});
-  }catch(e){console.error(e);res.status(500).json({success:false,mensaje:'Error al registrar el pago'});}
+    const rows=await ejecutarConsulta(plan.sql,plan.params);
+    if(!rows.length) throw new Error('Pago sin resultado');
+    res.status(201).json({success:true,mensaje:'Pago registrado correctamente',pago:rows[0]});
+  } catch(e){
+    const numero=Number(e.number||e.originalError?.info?.number);
+    if(numero===53101) return res.status(404).json({success:false,mensaje:'Operación no encontrada.'});
+    if(numero===53102) return res.status(409).json({success:false,mensaje:'El saldo cambió o la operación no es válida. Recarga y revisa el historial antes de volver a pagar.'});
+    if(numero===53103) return res.status(409).json({success:false,mensaje:'Caja cerrada o saldo de caja insuficiente.'});
+    res.status(500).json({success:false,mensaje:'No se pudo confirmar el pago. Revisa el historial antes de repetirlo.'});
+  }
 }
 
 async function historialPagos(req,res,tipo){

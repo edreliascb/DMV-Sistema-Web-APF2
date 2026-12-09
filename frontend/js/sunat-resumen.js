@@ -17,7 +17,7 @@
     const puedeGestionar = () => ['ADMINISTRADOR', 'VENTAS'].includes(String(usuario()?.rol || '').toUpperCase());
 
     function crearUI() {
-        const section = $('comprobantesSection');
+        const section = $('dmvSunatDocumentos');
         if (!section || $('resumenesSunatCard')) return;
         const card = document.createElement('div');
         card.id = 'resumenesSunatCard';
@@ -38,7 +38,7 @@
                         <input id="fechaResumenSunat" type="date" value="${localDate()}">
                     </div>
                     <button id="btnVerPendientesResumen" class="btn-secondary" type="button">Ver pendientes</button>
-                    <button id="btnGenerarResumenSunat" class="btn-primary" type="button">Generar Resumen Diario</button>
+                    <button id="btnGenerarResumenSunat" disabled title="Emisión tributaria bloqueada" class="btn-primary" type="button">Generar Resumen Diario</button>
                     <button id="btnRecargarResumenes" class="btn-light" type="button">Actualizar</button>
                 </div>
                 <div>
@@ -96,10 +96,10 @@
     function acciones(r) {
         const items = [];
         if (puedeGestionar() && ['GENERADO', 'ERROR'].includes(r.estado)) {
-            items.push(`<button class="btn-table" data-resumen-enviar="${r.id_resumen}">Enviar</button>`);
+            items.push(`<button class="btn-table" disabled title="Envío bloqueado" data-resumen-enviar="${r.id_resumen}">Enviar</button>`);
         }
         if (puedeGestionar() && ['ENVIADO', 'PROCESANDO'].includes(r.estado) && r.ticket) {
-            items.push(`<button class="btn-table" data-resumen-consultar="${r.id_resumen}">Consultar ticket</button>`);
+            items.push(`<button class="btn-table" disabled title="Consulta externa bloqueada" data-resumen-consultar="${r.id_resumen}">Consultar ticket</button>`);
         }
         if (r.xml_generado || r.xml_firmado) {
             items.push(`<button class="btn-table" data-resumen-xml="${r.id_resumen}">XML</button>`);

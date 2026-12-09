@@ -2205,12 +2205,9 @@ function crearEstructuraServicios() {
                     </div>
 
                     <div class="module-card" style="box-shadow:none;padding:16px;margin-bottom:16px;">
-                        <strong>Siguiente paso tributario</strong>
-                        <p style="margin:8px 0 12px;">Después de registrar la venta podrás generar BOLETA o FACTURA desde Comprobantes SUNAT. El envío a SUNAT queda separado del cobro para que una caída externa no deje la operación comercial a medias.</p>
-                        <label style="display:flex;align-items:center;gap:8px;">
-                            <input id="cobrarServicioIrSunat" type="checkbox" checked>
-                            Abrir Comprobantes SUNAT al terminar
-                        </label>
+                        <strong>Registro comercial interno</strong>
+                        <p style="margin:8px 0 12px;">La venta se registra en DMV. La emisión electrónica está desactivada por falta de autorización del titular. Los registros internos NO sustituyen una boleta o factura válida.</p>
+                        <input id="cobrarServicioIrSunat" type="checkbox" style="display:none" disabled>
                     </div>
 
                     <div id="cobrarServicioMessage" class="module-message hidden"></div>
@@ -2962,11 +2959,27 @@ const btnConfirmarCobrarServicio =
    API
    ========================================================= */
 
+// Solo para evitar llamadas con sesiones evidentemente vencidas; el servidor valida la firma JWT.
+function tokenVencidoLocal(valor) {
+    if (!valor) return true;
+    try {
+        const parte = valor.split('.')[1];
+        const payload = JSON.parse(atob(parte.replace(/-/g, '+').replace(/_/g, '/')));
+        return typeof payload.exp !== 'number' || payload.exp <= Date.now() / 1000;
+    } catch { return true; }
+}
+
 async function apiFetch(
     endpoint,
     options = {}
 ) {
 
+    const tokenSolicitud = token;
+    const esLogin = endpoint === '/auth/login';
+    if (!esLogin && tokenVencidoLocal(tokenSolicitud)) {
+        if (tokenSolicitud && token === tokenSolicitud) { cerrarSesion(); mostrarMensajeLogin('Tu sesión terminó. Inicia sesión nuevamente.', 'error'); }
+        throw new Error('Inicia sesión nuevamente');
+    }
     const headers = {
         ...(options.headers || {})
     };
@@ -2980,10 +2993,10 @@ async function apiFetch(
     }
 
 
-    if (token) {
+    if (tokenSolicitud && !esLogin) {
 
         headers.Authorization =
-            `Bearer ${token}`;
+            `Bearer ${tokenSolicitud}`;
 
     }
 
@@ -3017,7 +3030,10 @@ async function apiFetch(
         response.status === 401
     ) {
 
-        cerrarSesion();
+        if (!esLogin && tokenSolicitud && token === tokenSolicitud) {
+            cerrarSesion();
+            mostrarMensajeLogin('Tu sesión terminó. Inicia sesión nuevamente.', 'error');
+        }
 
         throw new Error(
             data.mensaje ||
@@ -3027,6 +3043,7 @@ async function apiFetch(
     }
 
 
+    if (!esLogin && tokenSolicitud !== token) throw new Error('La sesión cambió');
     if (!response.ok) {
 
         throw new Error(
@@ -3181,6 +3198,11 @@ btnMostrarPassword.addEventListener(
    ========================================================= */
 
 function iniciarSistema() {
+    if (token && tokenVencidoLocal(token)) {
+        cerrarSesion();
+        mostrarMensajeLogin('Tu sesión terminó. Inicia sesión nuevamente.', 'error');
+        return;
+    }
 
     if (
         !token ||
@@ -3319,6 +3341,7 @@ function cargarUsuario() {
    ========================================================= */
 
 async function cargarDashboard() {
+    window.dmvGerenciaCargar?.();
 
     const resultados =
         await Promise.allSettled([
@@ -3680,8 +3703,36 @@ navItems.forEach(
 
 
 function ocultarSecciones() {
+    window.dmvRespaldosLimpiar?.();
+    window.dmvPortalProvLimpiar?.();
+    window.dmvPortalLimpiar?.();
+    window.dmvBiLimpiar?.();
+    window.dmvCalidadLimpiar?.();
+    window.dmvProveedorLimpiar?.();
+    window.dmvCrmLimpiar?.();
+    window.dmvDespachosLimpiar?.();
+    window.dmvActivosLimpiar?.();
+    window.dmvRrhhLimpiar?.();
+    window.dmvDocumentosLimpiar?.();
+    window.dmvFichasLimpiar?.();
+    window.dmvTallerCentroLimpiar?.();
+    window.dmvTallerCerrar?.();
 
     [
+        document.getElementById('dmvProyectos'),
+        document.getElementById('dmvFichas'),
+        document.getElementById('dmvRespaldos'),
+        document.getElementById('dmvPortalProvAdmin'),
+        document.getElementById('dmvPortalAdmin'),
+        document.getElementById('dmvBi'),
+        document.getElementById('dmvCalidad'),
+        document.getElementById('dmvProveedor'),
+        document.getElementById('dmvCrm'),
+        document.getElementById('dmvDespachos'),
+        document.getElementById('dmvActivos'),
+        document.getElementById('dmvRrhh'),
+        document.getElementById('dmvDocumentos'),
+        document.getElementById('dmvTallerCentro'),
         dashboardSection,
         usuariosSection,
         reportesSection,
@@ -3708,7 +3759,7 @@ function ocultarSecciones() {
 
 
 function mostrarSeccion(
-    seccion
+    seccion, fichaId
 ) {
 
     navItems.forEach(
@@ -3727,6 +3778,115 @@ function mostrarSeccion(
 
     ocultarSecciones();
 
+    if (seccion === 'respaldos-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Respaldos y recuperación';
+        document.getElementById('dmvRespaldos').classList.remove('hidden');
+        window.dmvRespaldosCargar?.();
+        return;
+    }
+
+    if (seccion === 'portal-proveedores-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Portal de proveedores';
+        window.dmvPortalProvCargar?.();
+        return;
+    }
+
+    if (seccion === 'portal-clientes-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Portal de clientes';
+        window.dmvPortalCargar?.();
+        return;
+    }
+
+    if (seccion === 'bi-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Inteligencia empresarial';
+        document.getElementById('dmvBi').classList.remove('hidden');
+        window.dmvBiCargar?.();
+        return;
+    }
+
+    if (seccion === 'calidad-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Control de calidad';
+        document.getElementById('dmvCalidad').classList.remove('hidden');
+        window.dmvCalidadCargar?.();
+        return;
+    }
+
+    if (seccion === 'evaluacion-proveedores-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Evaluación de proveedores';
+        document.getElementById('dmvProveedor').classList.remove('hidden');
+        window.dmvProveedorCargar?.();
+        return;
+    }
+
+    if (seccion === 'crm-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'CRM empresarial';
+        document.getElementById('dmvCrm').classList.remove('hidden');
+        window.dmvCrmCargar?.();
+        return;
+    }
+
+    if (seccion === 'despachos-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Despachos y distribución';
+        document.getElementById('dmvDespachos').classList.remove('hidden');
+        window.dmvDespachosCargar?.();
+        return;
+    }
+
+    if (seccion === 'activos-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Gestión de activos';
+        document.getElementById('dmvActivos').classList.remove('hidden');
+        window.dmvActivosCargar?.();
+        return;
+    }
+
+    if (seccion === 'rrhh-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Recursos Humanos';
+        document.getElementById('dmvRrhh').classList.remove('hidden');
+        window.dmvRrhhCargar?.();
+        return;
+    }
+
+    if (seccion === 'documentos-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Gestión documental';
+        document.getElementById('dmvDocumentos').classList.remove('hidden');
+        window.dmvDocumentosCargar?.();
+        return;
+    }
+
+    if (seccion === 'fichas-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Fichas técnicas';
+        document.getElementById('dmvFichas').classList.remove('hidden');
+        window.dmvFichasCargar?.(fichaId);
+        return;
+    }
+
+    if (['taller-dmv','mantenimiento-dmv','garantias-dmv'].includes(seccion)) {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = {'taller-dmv':'Taller industrial','mantenimiento-dmv':'Mantenimiento preventivo','garantias-dmv':'Garantías y conformidades'}[seccion];
+        document.getElementById('dmvTallerCentro').classList.remove('hidden');
+        window.dmvTallerCentroCargar?.(seccion);
+        return;
+    }
+
+    if (seccion === 'proyectos-dmv') {
+        if (usuarioActual?.rol !== 'ADMINISTRADOR') { mostrarSeccion('dashboard'); return; }
+        pageTitle.textContent = 'Proyectos de ingeniería';
+        document.getElementById('dmvProyectos').classList.remove('hidden');
+        window.dmvProyectosCargar?.();
+        return;
+    }
 
     if (
         seccion ===
@@ -5627,6 +5787,7 @@ function renderizarProductos() {
                                                 >
                                                     Editar
                                                 </button>
+                                                <button class="btn-table" onclick="dmvFichasDesdeProducto(${producto.id_producto})">Ficha técnica</button>
 
                                                 ${
                                                     producto.estado
@@ -7395,6 +7556,10 @@ function renderizarServicios() {
                         </button>
                         `;
 
+
+                    if (usuarioActual.rol === 'ADMINISTRADOR') {
+                        acciones += `<button class="btn-table" onclick="window.dmvTallerAbrir(${Number(servicio.id_servicio)})">Taller</button>`;
+                    }
 
                     if (
                         usuarioActual.rol ===
@@ -9224,6 +9389,22 @@ function escaparHTML(
    ========================================================= */
 
 function cerrarSesion() {
+    window.dmvRespaldosLimpiar?.();
+    window.dmvPortalProvLimpiar?.();
+    window.dmvPortalLimpiar?.();
+    window.dmvBiLimpiar?.();
+    window.dmvCalidadLimpiar?.();
+    window.dmvProveedorLimpiar?.();
+    window.dmvCrmLimpiar?.();
+    window.dmvDespachosLimpiar?.();
+    window.dmvActivosLimpiar?.();
+    window.dmvRrhhLimpiar?.();
+    window.dmvDocumentosLimpiar?.();
+    window.dmvFichasLimpiar?.();
+    window.dmvTallerCentroLimpiar?.();
+    window.dmvTallerCerrar?.();
+    window.dmvGerenciaLimpiar?.();
+    window.dmvProyectosLimpiar?.();
 
     localStorage.removeItem(
         'dmv_token'

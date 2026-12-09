@@ -1,0 +1,17 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),v=require('../services/dmv-documentos.service');
+const pdf=Buffer.from('%PDF-1.4\n1 0 obj\nendobj\n%%EOF\n').toString('base64');
+const b={nombre_archivo:'acta.pdf',contenido:pdf,nota:'Inicial',titulo:'Acta de entrega',tipo:'ACTA',referencia:'OT-001'};
+test('documento válido',()=>{const x=v.nuevo(b);assert.equal(x.titulo,b.titulo);assert.equal(x.sha256.length,64);assert.equal(x.bytes,Buffer.from(pdf,'base64').length);});
+test('tipo inválido',()=>assert.throws(()=>v.nuevo({...b,tipo:'EXE'})));
+test('rechaza nombres con rutas',()=>assert.throws(()=>v.archivo({...b,nombre_archivo:'../x.pdf'})));
+test('rechaza extensión ejecutable',()=>assert.throws(()=>v.archivo({...b,nombre_archivo:'x.exe'})));
+test('rechaza contenido no PDF',()=>assert.throws(()=>v.archivo({...b,contenido:Buffer.from('not a PDF at all 123456').toString('base64')})));
+test('rechaza tamaño excesivo',()=>assert.throws(()=>v.archivo({...b,contenido:'A'.repeat(699056)})));
+test('rechaza base64 no canónico',()=>assert.throws(()=>v.archivo({...b,contenido:pdf+' '})));
+test('requiere EOF',()=>assert.throws(()=>v.archivo({...b,contenido:Buffer.from('%PDF-1.7\nno EOF here').toString('base64')})));
+test('rechaza caracteres de control',()=>assert.throws(()=>v.nuevo({...b,titulo:'a\u0000b'})));
+test('paginación',()=>assert.equal(v.filtro({pagina:'2'}).offset,25));
+test('rechaza página no válida',()=>assert.throws(()=>v.filtro({pagina:'0'})));
+test('rechaza versión inválida',()=>assert.throws(()=>v.entero(201,1,199)));
+test('hash distingue contenido',()=>assert.notEqual(v.archivo(b).sha256,v.archivo({...b,contenido:Buffer.from('%PDF-1.4\n2 0 obj\nendobj\n%%EOF\n').toString('base64')}).sha256));

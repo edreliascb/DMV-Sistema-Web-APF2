@@ -1,0 +1,36 @@
+#dmvGerencia[hidden],#dmvGResultados[hidden]{display:none!important}
+#dmvGerencia{margin:0 0 24px;color:#18334b;min-width:0;}
+.dmvg-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:22px;border-radius:18px;background:linear-gradient(120deg,#0e2742,#1c527c);color:#fff;margin-bottom:16px;}
+.dmvg-head h2{font-size:24px;margin:4px 0}.dmvg-head p{color:#c9dceb;font-size:13px;margin:0}.dmvg-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dmvg-controls select,.dmvg-controls button{border:1px solid #d3e0eb;border-radius:8px;padding:9px 12px;background:#fff;color:#17334b;font:inherit;font-size:13px}.dmvg-controls button:disabled{opacity:.6}.dmvg-status{font-size:13px;color:#465e72;margin:10px 0 14px}.dmvg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.dmvg-card{background:white;border:1px solid #e3eaf0;border-radius:14px;padding:16px;min-width:0}.dmvg-card span{font-size:12px;font-weight:700;color:#516b80}.dmvg-card strong{font-size:24px;display:block;margin:7px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dmvg-card small{color:#526b80;font-size:12px;line-height:1.5;display:block}.dmvg-panel{background:white;border:1px solid #e3eaf0;border-radius:14px;padding:18px;margin-top:14px;min-width:0}.dmvg-panel h3{margin:0 0 6px;font-size:17px}.dmvg-note{font-size:12px;color:#526b80;margin:0 0 12px}.dmvg-legend{display:flex;gap:16px;font-size:12px;margin:10px 0}.dmvg-legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px;background:#226da5}.dmvg-legend span+span:before{background:#b88a42}.dmvg-chart-row{display:grid;grid-template-columns:75px 1fr;gap:4px 8px;margin:9px 0;font-size:12px}.dmvg-chart-row strong{grid-row:span 2;align-self:center}.dmvg-chart-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto);gap:8px;align-items:center}.dmvg-chart-line span{text-align:right;font-variant-numeric:tabular-nums}.dmvg-track{height:9px;background:#edf2f6;border-radius:6px;overflow:hidden}.dmvg-bar{height:100%;border-radius:6px;background:#226da5}.dmvg-bar.compras{background:#b88a42}.dmvg-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}.dmvg-scroll{overflow-x:auto}.dmvg-table{width:100%;border-collapse:collapse;font-size:13px}.dmvg-table th,.dmvg-table td{padding:10px 7px;text-align:left;border-bottom:1px solid #e5edf3}.dmvg-table th{color:#506a7c;font-size:11px;text-transform:uppercase}.dmvg-table td:nth-last-child(-n+2){text-align:right;font-variant-numeric:tabular-nums}.dmvg-table td[colspan]{text-align:left;color:#607587}.dmvg-footer{margin-top:14px;padding:12px 14px;background:#edf3f8;color:#455f76;border-radius:10px;font-size:12px;line-height:1.6}
+
+/* Fase 13.1: distribución apaisada y gráfica de columnas, sin modificar datos. */
+#dmvGerencia{container-type:inline-size;}
+#dmvGerencia .dmvg-head{padding:16px 20px;margin-bottom:10px;}
+#dmvGerencia .dmvg-status{margin:8px 0 10px;}
+#dmvGerencia .dmvg-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+#dmvGerencia .dmvg-card{padding:12px 14px;}
+#dmvGerencia .dmvg-card strong{font-size:clamp(19px,2.2cqi,25px);margin:5px 0;}
+#dmvGerencia .dmvg-panel{padding:15px 18px;margin-top:12px;}
+#dmvGerencia .dmvg-legend{flex-wrap:wrap;}
+.dmvg-columns-scroll{overflow-x:auto;max-width:100%;padding-bottom:4px;}
+.dmvg-columns{display:grid;grid-template-columns:repeat(var(--meses),minmax(105px,1fr));gap:10px;min-width:calc(var(--meses) * 115px - 10px);}
+.dmvg-month{min-width:0;text-align:center;}
+.dmvg-month-plot{position:relative;height:132px;margin:4px 0 8px;background:repeating-linear-gradient(to top,#e6edf3 0,#e6edf3 1px,transparent 1px,transparent 25%);}
+.dmvg-zero{position:absolute;left:0;right:0;border-top:1px solid #8ba0b4;z-index:1;}
+.dmvg-column{position:absolute;width:29%;max-width:42px;border-radius:5px 5px 0 0;}
+.dmvg-column.ventas{right:52%;background:#226da5;}
+.dmvg-column.compras{left:52%;background:#b88a42;}
+.dmvg-month-label{font-size:12px;display:block;margin-bottom:5px;}
+.dmvg-month-amounts{display:grid;gap:2px;font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.dmvg-month-amounts .ventas{color:#185681;}.dmvg-month-amounts .compras{color:#805c24;}
+@container (max-width:850px){#dmvGerencia .dmvg-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (max-width:360px){#dmvGerencia .dmvg-grid{grid-template-columns:1fr;}#dmvGerencia .dmvg-head{padding:14px;}#dmvGerencia .dmvg-panel{padding:12px;}}
+
+/* Fase 13.2: pestañas independientes; la bienvenida es la vista inicial. */
+#dmvDashboardTabs[hidden],#dmvDashboardGeneral[hidden]{display:none!important}
+.dmvg-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:6px;border:1px solid #dfe8ef;border-radius:12px;background:#fff;width:fit-content;max-width:100%;}
+.dmvg-tabs button{font:inherit;font-size:14px;font-weight:600;padding:10px 19px;border:1px solid transparent;border-radius:8px;cursor:pointer;background:transparent;color:#466078;}
+.dmvg-tabs button[aria-selected="true"]{background:#153c5c;color:#fff;}
+.dmvg-tabs button:focus-visible{outline:2px solid #226da5;outline-offset:2px;}
+.dmvg-tabs button:hover:not([aria-selected="true"]){background:#edf3f8;}
+@media(max-width:480px){.dmvg-tabs{width:100%;}.dmvg-tabs button{flex:1 1 0;padding:10px 8px;font-size:13px;}}

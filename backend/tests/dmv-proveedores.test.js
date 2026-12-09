@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict'),v=require('../services/dmv-proveedores.service');
+const e={id_compra:'1',calidad:'5',entrega:'4',precio:'3',atencion:'2',nota:'Evaluación de recepción'};
+const o={id_proveedor:'1',id_producto:'2',costo:'15.23',fecha:'2026-12-08',vigencia:'2026-12-20',referencia:'OF-123',nota:'Por unidad'};
+test('evaluación válida',()=>assert.deepEqual(v.evaluation(e),[1,5,4,3,2,e.nota]));
+for(const [name,x] of [['cero','0'],['mayor a cinco',6],['decimal',2.5],['booleano',true]])test('rechaza nota '+name,()=>assert.throws(()=>v.evaluation({...e,calidad:x})));
+test('compra inválida',()=>assert.throws(()=>v.evaluation({...e,id_compra:'1 OR 1=1'})));
+test('nota obligatoria',()=>assert.throws(()=>v.evaluation({...e,nota:''})));
+test('oferta válida',()=>assert.deepEqual(v.offer(o),[1,2,'15.23',o.fecha,o.vigencia,o.referencia,o.nota]));
+for(const x of ['0','-1','1.001','10000000000','1e3'])test('rechaza precio '+x,()=>assert.throws(()=>v.offer({...o,costo:x})));
+test('fecha imposible',()=>assert.throws(()=>v.offer({...o,fecha:'2026-02-30'})));
+test('vigencia anterior',()=>assert.throws(()=>v.offer({...o,vigencia:'2026-12-07'})));
+test('referencia obligatoria',()=>assert.throws(()=>v.offer({...o,referencia:''})));
+test('rechaza texto de control',()=>assert.throws(()=>v.offer({...o,nota:'a\u0000b'})));

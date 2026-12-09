@@ -2,6 +2,20 @@ const express = require('express');
 
 const router = express.Router();
 
+const rateLimit = require('express-rate-limit');
+
+// Limita el consumo accidental de las consultas externas.
+const limitarConsultas = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 6,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+        success: false,
+        mensaje: 'Demasiadas consultas. Intente nuevamente en un minuto.'
+    }
+});
+
 const {
     consultaDni,
     consultaRuc,
@@ -37,6 +51,7 @@ router.get(
         'ADMINISTRADOR',
         'VENTAS'
     ),
+    limitarConsultas,
     consultaDni
 );
 
@@ -49,6 +64,7 @@ router.get(
         'VENTAS',
         'CAJA'
     ),
+    limitarConsultas,
     consultaRuc
 );
 

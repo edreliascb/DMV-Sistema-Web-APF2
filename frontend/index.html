@@ -15,6 +15,26 @@
         rel="stylesheet"
         href="css/styles.css"
     >
+    <link rel="stylesheet" href="css/dmv-menu-empresarial.css">
+    <link rel="stylesheet" href="css/dmv-gerencia.css">
+    <link rel="stylesheet" href="css/dmv-proyectos.css">
+    <link rel="stylesheet" href="css/dmv-taller.css">
+    <link rel="stylesheet" href="css/dmv-fichas.css">
+    <link rel="stylesheet" href="css/dmv-documentos.css">
+    <link rel="stylesheet" href="css/dmv-bi.css">
+    <link rel="stylesheet" href="css/dmv-portal-clientes.css">
+    <link rel="stylesheet" href="css/dmv-portal-proveedores.css">
+    <link rel="stylesheet" href="css/dmv-respaldos.css">
+    <link rel="stylesheet" href="css/dmv-reportes-pro.css">
+    <link rel="stylesheet" href="css/dmv-asistente.css">
+    <link rel="stylesheet" href="css/dmv-calidad.css">
+    <link rel="stylesheet" href="css/dmv-proveedores.css">
+    <link rel="stylesheet" href="css/dmv-crm.css">
+    <link rel="stylesheet" href="css/dmv-despachos.css">
+    <link rel="stylesheet" href="css/dmv-activos.css">
+    <link rel="stylesheet" href="css/dmv-rrhh.css">
+    <link rel="stylesheet" href="css/dmv-alertas.css">
+    <link rel="stylesheet" href="css/dmv-taller-centro.css">
 </head>
 
 <body>
@@ -185,67 +205,17 @@
 
 
             <nav class="sidebar-nav">
-
-                <button
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">General</div>
+                    <button class="nav-item hidden" data-section="bi-dmv"><span>📈</span> Inteligencia empresarial</button>
+                    <button
                     class="nav-item active"
                     data-section="dashboard"
                 >
                     <span>▦</span>
                     Dashboard
                 </button>
-
-
-
-
-                <button
-                    class="nav-item"
-                    data-section="solicitudes"
-                    id="navSolicitudes"
-                >
-                    <span>🎫</span>
-                    Solicitudes TI
-                </button>
-
-                <button
-                    class="nav-item"
-                    data-section="cambios"
-                    id="navCambios"
-                >
-                    <span>🔄</span>
-                    Control de Cambios
-                </button>
-
-
-                <button
-                    class="nav-item"
-                    data-section="capacidad"
-                    id="navCapacidad"
-                >
-                    <span>📈</span>
-                    Capacidad y Rendimiento
-                </button>
-
-
-                <button
-                    class="nav-item"
-                    data-section="auditoria"
-                    id="navAuditoria"
-                >
-                    <span>🧭</span>
-                    Auditoría y Bitácora
-                </button>
-
-                <button
-                    class="nav-item"
-                    data-section="usuarios"
-                    id="navUsuarios"
-                >
-                    <span>🛡️</span>
-                    Usuarios y Roles
-                </button>
-
-
-                <button
+                    <button
                     class="nav-item"
                     data-section="reportes"
                     id="navReportes"
@@ -253,27 +223,63 @@
                     <span>📊</span>
                     Reportes
                 </button>
-
-
-                <button
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Comercial</div>
+                    <button class="nav-item hidden" data-section="portal-clientes-dmv"><span>🔐</span> Portal de clientes</button>
+                    <button class="nav-item hidden" data-section="crm-dmv"><span>📈</span> CRM empresarial</button>
+                    <button
                     class="nav-item"
                     data-section="clientes"
                 >
                     <span>👥</span>
                     Clientes
                 </button>
-
-
-                <button
+                    <button
+                    class="nav-item"
+                    data-section="cotizaciones"
+                >
+                    <span>📝</span>
+                    Cotizaciones
+                </button>
+                    <button
+                    class="nav-item"
+                    data-section="ventas"
+                >
+                    <span>💰</span>
+                    Ventas
+                </button>
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Facturación electrónica</div>
+                    <button
+                    class="nav-item hidden"
+                    data-section="comprobantes"
+                    id="navComprobantes"
+                >
+                    <span>🧾</span>
+                    Comprobantes SUNAT
+                </button>
+                    <button
+                    class="nav-item hidden"
+                    data-section="gre"
+                    id="navGreSunat"
+                >
+                    <span>🚚</span>
+                    GRE SUNAT
+                </button>
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Logística e inventario</div>
+                    <button
                     class="nav-item"
                     data-section="productos"
                 >
                     <span>📦</span>
                     Productos
                 </button>
-
-
-                <button
+                <button class="nav-item hidden" data-section="fichas-dmv"><span>📋</span> Fichas técnicas</button>
+                    <button
                     class="nav-item"
                     data-section="almacen"
                     id="navAlmacen"
@@ -281,54 +287,46 @@
                     <span>🏬</span>
                     Almacén
                 </button>
-
-
-                <button
+                    <button
                     class="nav-item"
-                    data-section="cotizaciones"
+                    data-section="proveedores"
                 >
-                    <span>📝</span>
-                    Cotizaciones
+                    <span>🏭</span>
+                    Proveedores
                 </button>
-
-
-                <button
+                    <button class="nav-item hidden" data-section="calidad-dmv"><span>✅</span> Control de calidad</button>
+                    <button class="nav-item hidden" data-section="portal-proveedores-dmv"><span>🔐</span> Portal de proveedores</button>
+                    <button class="nav-item hidden" data-section="evaluacion-proveedores-dmv"><span>📊</span> Evaluación de proveedores</button>
+                    <button
                     class="nav-item"
-                    data-section="ventas"
+                    data-section="compras"
                 >
-                    <span>💰</span>
-                    Ventas
+                    <span>🛒</span>
+                    Compras
                 </button>
-
-
-                <button
+                    <button
                     class="nav-item"
-                    data-section="comprobantes"
-                    id="navComprobantes"
+                    data-section="abastecimiento"
+                    id="navAbastecimiento"
                 >
-                    <span>🧾</span>
-                    Comprobantes SUNAT
+                    <span>📋</span>
+                    Órdenes de Compra
                 </button>
-
-
-
-                <button
-                    class="nav-item"
-                    data-section="gre"
-                    id="navGreSunat"
-                >
-                    <span>🚚</span>
-                    GRE SUNAT
-                </button>
-
-                <button
+                    <button class="nav-item hidden" data-section="despachos-dmv"><span>🚚</span> Despachos y distribución</button>
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Ingeniería y operaciones</div>
+                    <button class="nav-item hidden" data-section="proyectos-dmv"><span>📐</span>Proyectos de ingeniería</button>
+                    <button
                     class="nav-item"
                     data-section="servicios"
                 >
                     <span>🔧</span>
                     Servicios Técnicos
                 </button>
-
+                    <button class="nav-item hidden" data-section="taller-dmv"><span>🛠️</span>Taller industrial</button>
+                <button class="nav-item hidden" data-section="mantenimiento-dmv"><span>📅</span>Mantenimiento preventivo</button>
+                <button class="nav-item hidden" data-section="garantias-dmv"><span>🛡️</span>Garantías y conformidades</button>
                 <button
                     class="nav-item"
                     data-section="rendimiento"
@@ -337,48 +335,16 @@
                     <span>🏅</span>
                     Rendimiento Técnicos
                 </button>
-
-
-                <button
-                    class="nav-item"
-                    data-section="proveedores"
-                >
-                    <span>🏭</span>
-                    Proveedores
-                </button>
-
-
-                <button
-                    class="nav-item"
-                    data-section="compras"
-                >
-                    <span>🛒</span>
-                    Compras
-                </button>
-
-
-                <button
-                    class="nav-item"
-                    data-section="abastecimiento"
-                    id="navAbastecimiento"
-                >
-                    <span>📋</span>
-                    Órdenes de Compra
-                </button>
-
-
-
-
-                <button
-                    class="nav-item"
-                    data-section="whatsapp"
-                    id="navWhatsApp"
-                >
-                    <span>💬</span>
-                    WhatsApp Business
-                </button>
-
-                <button
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Recursos Humanos</div>
+                    <button class="nav-item hidden" data-section="rrhh-dmv"><span>👥</span> Gestión de personal</button>
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Administración y finanzas</div>
+                    <button class="nav-item hidden" data-section="activos-dmv"><span>🏭</span> Gestión de activos</button>
+                    <button class="nav-item hidden" data-section="documentos-dmv"><span>📁</span> Gestión documental</button>
+                    <button
                     class="nav-item"
                     data-section="finanzas"
                     id="navFinanzas"
@@ -386,15 +352,69 @@
                     <span>📒</span>
                     Finanzas
                 </button>
-
-                <button
+                    <button
                     class="nav-item"
                     data-section="caja"
                 >
                     <span>💵</span>
                     Caja
                 </button>
-
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Tecnología y seguridad</div>
+                    <button class="nav-item hidden" data-section="respaldos-dmv"><span>💾</span> Respaldos y recuperación</button>
+                    <button
+                    class="nav-item"
+                    data-section="solicitudes"
+                    id="navSolicitudes"
+                >
+                    <span>🎫</span>
+                    Solicitudes TI
+                </button>
+                    <button
+                    class="nav-item"
+                    data-section="cambios"
+                    id="navCambios"
+                >
+                    <span>🔄</span>
+                    Control de Cambios
+                </button>
+                    <button
+                    class="nav-item"
+                    data-section="capacidad"
+                    id="navCapacidad"
+                >
+                    <span>📈</span>
+                    Capacidad y Rendimiento
+                </button>
+                    <button
+                    class="nav-item"
+                    data-section="auditoria"
+                    id="navAuditoria"
+                >
+                    <span>🧭</span>
+                    Auditoría y Bitácora
+                </button>
+                    <button
+                    class="nav-item"
+                    data-section="usuarios"
+                    id="navUsuarios"
+                >
+                    <span>🛡️</span>
+                    Usuarios y Roles
+                </button>
+                </div>
+                <div class="dmv-nav-group">
+                    <div class="dmv-nav-label">Comunicaciones</div>
+                    <button
+                    class="nav-item"
+                    data-section="whatsapp"
+                    id="navWhatsApp"
+                >
+                    <span>💬</span>
+                    WhatsApp Business
+                </button>
+                </div>
             </nav>
 
 
@@ -434,6 +454,17 @@
 
 
                 <div class="topbar-right">
+                    <div id="dmvAlertas" class="da-wrap" hidden>
+                        <button type="button" id="daBell" class="da-bell" aria-label="Alertas empresariales" aria-expanded="false" aria-controls="daPanel" title="Alertas empresariales">
+                            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="daCount" class="da-count">—</span>
+                        </button>
+                        <section id="daPanel" class="da-panel" hidden aria-label="Alertas empresariales">
+                            <div class="da-head"><div><small>CONTROL EMPRESARIAL · DMV</small><h3>Notificaciones</h3><p>Alertas operativas de los registros existentes</p></div><button type="button" class="da-close" id="daClose" aria-label="Cerrar notificaciones">×</button></div>
+                            <div id="daStatus" class="da-status" role="status" aria-live="polite">Sin consultar.</div>
+                            <div id="daRows" class="da-rows"></div>
+                            <div class="da-footer"><small>Vencimientos según hora de Lima. No realiza envíos.</small><button type="button" id="daRefresh" class="btn-light">Actualizar</button></div>
+                        </section>
+                    </div>
 
                     <div class="online-status">
 
@@ -540,6 +571,19 @@
                 class="page-section"
             >
 
+                <div id="dmvDashboardTabs" class="dmvg-tabs" role="tablist" aria-label="Vistas del Dashboard" hidden>
+                    <button type="button" id="dmvTabGeneral" role="tab" aria-selected="true" aria-controls="dmvDashboardGeneral" tabindex="0">Vista general</button>
+                    <button type="button" id="dmvTabGerencia" role="tab" aria-selected="false" aria-controls="dmvGerencia" tabindex="-1">Panel gerencial</button>
+                </div>
+                <section id="dmvGerencia" role="tabpanel" aria-labelledby="dmvTabGerencia" hidden>
+<div class="dmvg-head"><div><p>GERENCIA · DMV</p><h2>Panel gerencial</h2><p>Indicadores operativos y financieros de los registros existentes</p></div><div class="dmvg-controls"><label for="dmvGMeses">Periodo</label><select id="dmvGMeses"><option value="6">6 meses</option><option value="12">12 meses</option></select><button type="button" id="dmvGActualizar">Actualizar</button></div></div>
+<p id="dmvGEstado" class="dmvg-status" role="status" aria-live="polite"></p><div id="dmvGResultados" hidden><div class="dmvg-grid"><article class="dmvg-card"><span>VENTAS COMPLETADAS · MES</span><strong id="dmvGVentas">—</strong><small id="dmvGVentasInfo"></small></article><article class="dmvg-card"><span>COMPRAS REGISTRADAS · MES</span><strong id="dmvGCompras">—</strong><small id="dmvGComprasInfo"></small></article><article class="dmvg-card"><span>CUENTAS POR COBRAR</span><strong id="dmvGCobrar">—</strong><small id="dmvGCobrarInfo"></small></article><article class="dmvg-card"><span>CUENTAS POR PAGAR</span><strong id="dmvGPagar">—</strong><small id="dmvGPagarInfo"></small></article><article class="dmvg-card"><span>PRODUCTOS CON STOCK BAJO</span><strong id="dmvGStock">—</strong><small id="dmvGStockInfo"></small></article><article class="dmvg-card"><span>COTIZACIONES VIGENTES</span><strong id="dmvGCot">—</strong><small id="dmvGCotInfo"></small></article><article class="dmvg-card"><span>SERVICIOS ABIERTOS</span><strong id="dmvGServ">—</strong><small id="dmvGServInfo"></small></article><article class="dmvg-card"><span>MOVIMIENTO NETO DE CAJA · MES</span><strong id="dmvGCaja">—</strong><small id="dmvGCajaInfo"></small></article></div>
+<article class="dmvg-panel"><h3>Evolución de ventas y compras</h3><p class="dmvg-note">Importes totales registrados, no flujo de efectivo ni utilidad. El mes actual aún no termina.</p><div class="dmvg-legend"><span>Ventas completadas</span><span>Compras registradas</span></div><div id="dmvGBarras"></div></article>
+<div class="dmvg-tables"><article class="dmvg-panel"><h3>Productos más vendidos</h3><p class="dmvg-note">Ranking por subtotal de líneas de producto, sin IGV, en el periodo seleccionado.</p><div class="dmvg-scroll"><table class="dmvg-table"><thead><tr><th>Código</th><th>Producto</th><th>Unidades</th><th>Subtotal</th></tr></thead><tbody id="dmvGRanking"></tbody></table></div></article>
+<article class="dmvg-panel"><h3>Reposición prioritaria</h3><p class="dmvg-note">Hasta 8 productos activos con stock igual o inferior al mínimo.</p><div class="dmvg-scroll"><table class="dmvg-table"><thead><tr><th>Código</th><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead><tbody id="dmvGReposicion"></tbody></table></div></article></div>
+<p class="dmvg-footer">Fuente: SQL Server. Los importes de ventas y compras incluyen IGV según los totales registrados. Los saldos y alertas muestran la situación actual; los filtros de periodo afectan evolución y ranking. Las fechas se agrupan según los valores almacenados y el corte de Lima. No se calcula rentabilidad sin costos históricos conciliados. Los registros de prueba anteriores deben clasificarse antes de usar estas cifras como información oficial.</p></div></section>
+
+                <div id="dmvDashboardGeneral" role="tabpanel" aria-labelledby="dmvTabGeneral">
                 <div class="welcome">
 
                     <div>
@@ -868,6 +912,7 @@
 
                 </div>
 
+                </div><!-- /dmvDashboardGeneral -->
             </section>
 
 
@@ -1008,6 +1053,94 @@
                  OTROS MÓDULOS
                  ================================================= -->
 
+
+<section id="dmvPortalAdmin" class="page-section hidden pc-admin"><div class="pc-head"><small>GESTIÓN COMERCIAL · DMV</small><h1>Portal de clientes</h1><p>Administra las credenciales independientes del ERP.</p><a href="/portal-clientes.html" target="_blank" rel="noopener noreferrer">Abrir portal de clientes</a></div><p>Autoriza solo clientes verificados. La credencial se muestra una sola vez; renovar o revocar cierra la sesión. No enviar por canales inseguros. En producción el acceso público permanece deshabilitado por defecto.</p><form id="pcAdminForm"><label>Buscar cliente <input id="pcAdminBuscar" maxlength="100" placeholder="Nombre o código"></label><button type="submit">Buscar</button></form><p id="pcAdminStatus" role="status"></p><div id="pcAdminSecret" hidden><p>Credencial generada (copiar y entregar por canal seguro):</p><input id="pcAdminClave" readonly autocomplete="off" spellcheck="false"><button id="pcAdminOcultar" type="button">Ocultar credencial</button></div><div class="pc-scroll"><table><thead><tr><th>Código</th><th>Cliente</th><th>Estado</th><th>Acceso</th><th>Acciones</th></tr></thead><tbody id="pcAdminRows"></tbody></table></div><div class="pc-actions"><button id="pcAdminPrev" type="button">Anterior</button><span id="pcAdminPage"></span><button id="pcAdminNext" type="button">Siguiente</button></div></section>
+<section id="dmvRespaldos" class="page-section hidden dmv-backups"><div class="bk-hero"><small>CONTINUIDAD OPERATIVA · DMV</small><h1>Respaldos y recuperación</h1><p>Supervisión de respaldos y descarga local de archivos autorizados.</p></div><div class="bk-grid"><article><small>Base conectada</small><strong id="bkBase">—</strong><small id="bkMotor">Motor pendiente</small></article><article><small>Última copia completa registrada</small><strong id="bkUltima">—</strong></article><article><small>Copias en historial (máx. 30)</small><strong id="bkTotal">—</strong></article></div><div class="bk-panel"><div class="bk-head"><h2>Historial de SQL Server</h2><button type="button" id="bkRefresh" class="btn-light">Actualizar</button></div><p id="bkStatus" role="status" aria-live="polite">Consultando…</p><div class="bk-scroll"><table><thead><tr><th>ID</th><th>Inicio</th><th>Fin</th><th>Tamaño (MiB)</th><th>Copia independiente</th><th>Checksum</th><th>Daño marcado</th></tr></thead><tbody id="bkRows"></tbody></table></div><p class="bk-note">Fechas del historial según reloj del servidor SQL. La presencia de una copia y el atributo CHECKSUM no demuestran que siga existiendo el archivo ni que sea recuperable. El historial puede estar incompleto por permisos o retención.</p></div><div class="bk-panel"><div class="bk-head"><h2>Descarga de respaldo / exportación</h2><button type="button" id="bkDownload" class="btn-primary" disabled>Descargar archivo autorizado</button></div><p id="bkFileStatus" role="status" aria-live="polite">Consultando disponibilidad…</p><p class="bk-note">Solo administrador, localhost y autorización explícita. El archivo debe ser generado y validado previamente por el operador. No se expone la base directamente ni se permite restaurar desde la web.</p><a href="https://learn.microsoft.com/es-es/azure/azure-sql/database/database-export?view=azuresql" target="_blank" rel="noopener noreferrer">Guía oficial: exportar BACPAC de Azure SQL</a></div><div class="bk-panel"><h2>Procedimiento seguro</h2><ol><li>Confirmar servidor y base efectiva con el diagnóstico local.</li><li>Crear copia COPY_ONLY con CHECKSUM usando una cuenta autorizada.</li><li>Verificar el archivo con RESTORE VERIFYONLY.</li><li>Guardar copia externa cifrada con acceso restringido y probar recuperación en una base aislada.</li></ol><p class="bk-note">No hay restauración, generación de archivos ni cambios de permisos desde esta pantalla. Para Azure SQL u otro servicio administrado, utiliza su mecanismo de recuperación.</p></div></section>
+<section id="dmvPortalProvAdmin" class="page-section hidden pc-admin"><div class="pc-head"><small>ABASTECIMIENTO · DMV</small><h1>Portal de proveedores</h1><p>Administra las credenciales independientes del ERP.</p><a href="/portal-proveedores.html" target="_blank" rel="noopener noreferrer">Abrir portal de proveedores</a></div><p>Autoriza solo proveedores verificados. Revisa sus órdenes, partidas y recepciones antes de emitir credenciales. La credencial se muestra una sola vez; renovar o revocar cierra la sesión. No enviar por canales inseguros. Solo disponible en localhost para pruebas; acceso externo deshabilitado.</p><form id="ppAdminForm"><label>Buscar proveedor <input id="ppAdminBuscar" maxlength="100" placeholder="Nombre o código"></label><button type="submit">Buscar</button></form><p id="ppAdminStatus" role="status"></p><div id="ppAdminSecret" hidden><p>Credencial generada (copiar y entregar por canal seguro):</p><input id="ppAdminClave" readonly autocomplete="off" spellcheck="false"><button id="ppAdminOcultar" type="button">Ocultar credencial</button></div><div class="pc-scroll"><table><thead><tr><th>Código</th><th>Proveedor</th><th>Estado</th><th>Acceso</th><th>Acciones</th></tr></thead><tbody id="ppAdminRows"></tbody></table></div><div class="pc-actions"><button id="ppAdminPrev" type="button">Anterior</button><span id="ppAdminPage"></span><button id="ppAdminNext" type="button">Siguiente</button></div></section>
+<section id="dmvBi" class="page-section hidden dmv-bi">
+<div class="bi-hero"><div><small>GERENCIA · DMV</small><h1>Inteligencia empresarial</h1><p>Análisis comercial, desempeño y tendencias de periodos cerrados.</p></div><form id="biForm"><label>Periodo <select id="biMonths"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">12 meses</option></select></label><button class="btn-primary" type="submit">Actualizar análisis</button></form></div>
+<p id="biStatus" role="status" aria-live="polite"></p><p id="biPeriod" class="bi-note"></p><div id="biKpis" class="bi-kpis"></div>
+<article class="bi-card"><h2>Tendencia comercial</h2><p>Ventas completadas y compras registradas (totales de documentos). No equivalen a utilidad ni a flujo de efectivo.</p><div id="biChart" class="bi-chart"></div><div class="bi-scroll"><table><thead><tr><th>Mes</th><th>Ventas (S/)</th><th>Operaciones</th><th>Compras (S/)</th></tr></thead><tbody id="biTrend"></tbody></table></div></article>
+<div class="bi-pair"><article class="bi-card"><h2>Principales clientes</h2><p>Hasta 10 clientes por ventas completadas; participación sobre todas las ventas del periodo.</p><div class="bi-scroll"><table><thead><tr><th>Cliente</th><th>Ventas</th><th>Participación</th></tr></thead><tbody id="biClients"></tbody></table></div></article><article class="bi-card"><h2>Origen de ventas</h2><p>Distribución según origen registrado.</p><div class="bi-scroll"><table><thead><tr><th>Origen</th><th>Operaciones</th><th>Total</th></tr></thead><tbody id="biOrigins"></tbody></table></div></article></div>
+<div class="bi-pair"><article class="bi-card"><h2>Conversión comercial</h2><div id="biConversion"></div><p>Cotizaciones creadas en el periodo con alguna venta completada asociada al momento de consultar. No es una tasa de cierre del mismo mes.</p><h3>CRM</h3><div id="biCrm"></div><p>Estado actual de oportunidades creadas en el periodo, no cierres ocurridos en él.</p></article><article class="bi-card"><h2>Calidad de compras</h2><div id="biQuality"></div><p>Unidades defectuosas sobre unidades inspeccionadas en el periodo. Solo partidas de compra inspeccionadas, no todo el inventario.</p></article></div>
+</section>
+<section id="dmvCalidad" class="page-section hidden dmv-calidad">
+<div class="qc-hero"><div><small>INGENIERÍA Y OPERACIONES · DMV</small><h1>Control de calidad</h1><p>Inspecciones, no conformidades y acciones correctivas.</p></div><button id="qcRefresh" type="button" class="btn-light">Actualizar</button></div>
+<div class="qc-kpis" id="qcKpis"></div><p id="qcStatus" role="status" aria-live="polite"></p>
+<article class="qc-card"><h2>Registrar inspección</h2><form id="qcSearch" class="qc-tools"><label>Origen<select id="qcType"><option value="COMPRA">Partida de compra</option><option value="SERVICIO">Servicio técnico</option></select></label><label>Buscar referencia<input id="qcTerm" maxlength="100" placeholder="Número o descripción"></label><button class="btn-light">Buscar</button></form>
+<form id="qcForm"><div class="qc-fields"><label>Registro a inspeccionar<select id="qcSource" required></select></label><label id="qcQtyLabel">Unidades inspeccionadas<input name="cantidad" type="number" min="1" step="1" required></label><label id="qcDefLabel">Unidades defectuosas<input name="defectos" type="number" min="0" step="1" required></label><label id="qcResultLabel" hidden>Resultado<select name="resultado"><option>CONFORME</option><option>NO_CONFORME</option></select></label><label>Criterio de inspección<input name="criterio" maxlength="200" required></label><label>Hallazgos y evidencia descrita<textarea name="nota" maxlength="1000" required></textarea></label></div><button class="btn-primary">Registrar inspección</button></form></article>
+<article class="qc-card"><h2>Historial de inspecciones</h2><form id="qcFilterForm" class="qc-tools"><label>Estado<select id="qcFilter"><option>TODOS</option><option>CONFORME</option><option>NO_CONFORME</option><option>CERRADA</option></select></label><button class="btn-light">Consultar</button></form><div class="qc-scroll"><table><thead><tr><th>Inspección</th><th>Origen</th><th>Referencia</th><th>Revisadas / defectos</th><th>Estado</th><th>Fecha (UTC)</th><th>Acción</th></tr></thead><tbody id="qcRows"></tbody></table></div></article>
+<article class="qc-card" id="qcDetail" hidden><h2 id="qcTitle"></h2><p id="qcInfo"></p><div class="qc-scroll"><table><thead><tr><th>Fecha (UTC)</th><th>Acción correctiva</th><th>Responsable de registro</th></tr></thead><tbody id="qcActions"></tbody></table></div><form id="qcActionForm"><label>Acción realizada<textarea name="accion" maxlength="1000" required></textarea></label><button class="btn-primary">Registrar acción</button></form><form id="qcCloseForm"><label>Resultado de verificación<textarea name="verificacion" maxlength="1000" required></textarea></label><button class="btn-primary">Cerrar no conformidad</button></form></article>
+<p class="qc-note">Control interno. No bloquea ni modifica inventario, compras, servicios o comprobantes. Una inspección por partida de compra o servicio. El cierre es una verificación registrada por el administrador, no una certificación externa.</p></section>
+<section id="dmvProveedor" class="page-section hidden dmv-eprov">
+<div class="ep-hero"><div><small>LOGÍSTICA · DMV</small><h1>Evaluación de proveedores</h1><p>Calidad, cumplimiento, atención y costos de abastecimiento.</p></div><button id="epRefresh" type="button" class="btn-light">Actualizar clasificación</button></div>
+<p id="epStatus" role="status" aria-live="polite"></p>
+<article class="ep-card"><h2>Clasificación de proveedores</h2><p>Promedio de cuatro criterios, con igual ponderación, sobre compras registradas evaluadas. Sin evaluación no se asigna nota.</p><form id="epSearch" class="ep-tools"><label>Buscar proveedor<input id="epTerm" maxlength="100"></label><button class="btn-primary">Buscar</button></form><div class="ep-scroll"><table><thead><tr><th>Proveedor</th><th>Evaluaciones</th><th>Nota /5</th><th>Calidad</th><th>Entrega</th><th>Precio</th><th>Atención</th><th>Acciones</th></tr></thead><tbody id="epRanking"></tbody></table></div></article>
+<article class="ep-card" id="epBuyCard" hidden><h2 id="epBuyTitle">Compras del proveedor</h2><div class="ep-scroll"><table><thead><tr><th>Compra</th><th>Fecha</th><th>Total PEN</th><th>Estado</th><th>Evaluación</th></tr></thead><tbody id="epBuys"></tbody></table></div><form id="epEval" hidden><h3 id="epEvalTitle"></h3><div class="ep-fields"><label>Calidad<select name="calidad" required></select></label><label>Entrega<select name="entrega" required></select></label><label>Precio<select name="precio" required></select></label><label>Atención<select name="atencion" required></select></label><label>Observación<input name="nota" minlength="3" maxlength="400" required></label></div><p>1 = deficiente; 5 = excelente. La evaluación es definitiva en esta versión.</p><button type="submit" class="btn-primary">Guardar evaluación</button></form></article>
+<article class="ep-card"><h2>Comparación de precios por producto</h2><p>Precios unitarios en PEN. Las ofertas no incluyen IGV; verifica unidad, condiciones y especificación antes de decidir.</p><form id="epProductSearch" class="ep-tools"><label>Buscar producto activo<input id="epProductTerm" maxlength="100" placeholder="Código o nombre"></label><button class="btn-light">Buscar productos</button></form><form id="epCompare" class="ep-tools"><label>Producto<select id="epProduct" required></select></label><button class="btn-primary">Comparar precios</button></form><div id="epCompareBody" hidden><h3>Ofertas registradas</h3><div class="ep-scroll"><table><thead><tr><th>Proveedor</th><th>Precio unitario</th><th>Fecha</th><th>Vigencia</th><th>Referencia</th><th>Estado</th></tr></thead><tbody id="epOffers"></tbody></table></div><h3>Historial de compras (costos unitarios registrados)</h3><div class="ep-scroll"><table><thead><tr><th>Compra</th><th>Proveedor</th><th>Fecha</th><th>Cantidad</th><th>Costo unitario</th></tr></thead><tbody id="epPrices"></tbody></table></div><h3>Registrar oferta</h3><form id="epSupplierSearch" class="ep-tools"><label>Buscar proveedor activo<input id="epSupplierTerm" maxlength="100"></label><button class="btn-light">Buscar proveedores</button></form><form id="epOffer"><div class="ep-fields"><label>Proveedor<select name="id_proveedor" id="epSupplier" required></select></label><label>Precio unitario sin IGV (PEN)<input name="costo" inputmode="decimal" pattern="[0-9]{1,10}(\.[0-9]{1,2})?" required></label><label>Fecha de oferta<input type="date" name="fecha" required></label><label>Válida hasta<input type="date" name="vigencia" required></label><label>Referencia de oferta<input name="referencia" minlength="3" maxlength="120" required></label><label>Condiciones / unidad<input name="nota" maxlength="300"></label></div><button class="btn-primary" type="submit">Guardar oferta</button></form></div></article>
+<p class="ep-note">Las evaluaciones y ofertas son registros internos. No generan compras, pagos ni cambios de inventario. Las listas muestran hasta 100 resultados; usa los filtros para localizar proveedores y productos.</p></section>
+<section id="dmvCrm" class="page-section hidden dmv-crm">
+<div class="crm-hero"><div><small>GESTIÓN COMERCIAL · DMV</small><h1>CRM empresarial</h1><p>Oportunidades, contactos y agenda comercial.</p></div><button class="btn-light" id="crmNew" type="button">+ Nueva oportunidad</button></div>
+<div id="crmKpis" class="crm-kpis"></div><p id="crmStatus" role="status" aria-live="polite"></p>
+<article class="crm-card"><form id="crmSearchForm" class="crm-tools"><label>Buscar<input id="crmSearch" maxlength="100" placeholder="Cliente u oportunidad"></label><label>Etapa<select id="crmFilter"><option value="TODOS">Todas</option><option value="AGENDA">Agenda: vencidas y próximos 7 días</option><option>NUEVA</option><option>CONTACTADA</option><option>NEGOCIACION</option><option>GANADA</option><option>PERDIDA</option></select></label><button class="btn-primary">Buscar / actualizar</button></form><div class="crm-scroll"><table><thead><tr><th>Oportunidad / cliente</th><th>Responsable</th><th>Cotización</th><th>Valor estimado PEN</th><th>Etapa</th><th>Próxima acción</th><th>Acciones</th></tr></thead><tbody id="crmRows"></tbody></table></div><div class="crm-tools"><button id="crmPrev" type="button" class="btn-light" disabled>Anterior</button><span id="crmPage"></span><button id="crmNext" type="button" class="btn-light" disabled>Siguiente</button></div></article>
+<article class="crm-card" id="crmEditor" hidden><h2 id="crmTitle"></h2><p id="crmInfo"></p><form id="crmClientSearch" class="crm-tools" hidden><label>Buscar cliente activo<input id="crmClientTerm" maxlength="100"></label><button class="btn-light">Buscar clientes</button></form><form id="crmForm"><div id="crmFields" class="crm-fields"></div><div class="crm-tools"><button id="crmSave" class="btn-primary" type="submit">Guardar</button><button id="crmCancel" type="button" class="btn-light">Cerrar</button></div></form><h3>Historial comercial (últimos 100 registros)</h3><div class="crm-scroll"><table><thead><tr><th>Fecha UTC</th><th>Etapa</th><th>Canal</th><th>Autor</th><th>Nota</th></tr></thead><tbody id="crmHistory"></tbody></table></div></article>
+<p class="crm-note">Los importes son expectativas comerciales, no ingresos. El CRM no genera ventas, stock, pagos ni envíos de mensajes.</p></section>
+<section id="dmvDespachos" class="page-section hidden dmv-despachos">
+<div class="dp-hero"><div><small>LOGÍSTICA · DMV</small><h1>Despachos y distribución</h1><p>Seguimiento de entregas vinculadas a ventas existentes.</p></div><button class="btn-light" id="dpNew" type="button">+ Programar despacho</button></div>
+<div id="dpKpis" class="dp-kpis"></div><p id="dpStatus" role="status"></p>
+<article class="dp-card"><form id="dpSearchForm" class="dp-tools"><label>Buscar<input id="dpSearch" maxlength="100" placeholder="Venta, cliente, ruta o vehículo"></label><label>Estado<select id="dpFilter"><option>TODOS</option><option>PROGRAMADO</option><option>EN_RUTA</option><option>INCIDENCIA</option><option>ENTREGADO</option><option>CANCELADO</option></select></label><button class="btn-primary">Buscar / actualizar</button></form><div class="dp-scroll"><table><thead><tr><th>Venta / cliente</th><th>Ruta / destino</th><th>Vehículo</th><th>Responsable</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="dpRows"></tbody></table></div><div class="dp-tools"><button id="dpPrev" class="btn-light" type="button" disabled>Anterior</button><span id="dpPage"></span><button id="dpNext" class="btn-light" type="button" disabled>Siguiente</button></div></article>
+<article class="dp-card" id="dpEditor" hidden><h2 id="dpTitle"></h2><p id="dpInfo"></p><form id="dpVentaSearch" class="dp-tools" hidden><label>Buscar venta elegible<input id="dpVentaTerm" maxlength="100" placeholder="Número o cliente"></label><button class="btn-light">Buscar ventas</button></form><form id="dpForm"><div id="dpFields" class="dp-fields"></div><div class="dp-tools"><button id="dpSave" class="btn-primary" type="submit">Guardar</button><button id="dpCancel" class="btn-light" type="button">Cerrar</button></div></form><h3>Historial de seguimiento</h3><div class="dp-scroll"><table><thead><tr><th>Fecha UTC</th><th>Estado</th><th>Usuario ID</th><th>Observación</th></tr></thead><tbody id="dpHistory"></tbody></table></div></article>
+<p class="dp-note">Control operativo de despacho completo por venta. No crea salidas de inventario, comprobantes ni GRE. La conformidad registrada no es una firma electrónica.</p>
+</section>
+<section id="dmvActivos" class="page-section hidden dmv-activos">
+<div class="ac-hero"><div><small>PATRIMONIO EMPRESARIAL · DMV</small><h1>Gestión de activos</h1><p>Maquinaria, herramientas y equipos propios. Independiente del stock comercial.</p></div><button class="btn-light" id="acNew" type="button">+ Nuevo activo</button></div>
+<div class="ac-kpis" id="acKpis"></div><p id="acStatus" role="status" aria-live="polite"></p>
+<div class="ac-card"><form id="acSearchForm" class="ac-tools"><label>Buscar<input id="acSearch" maxlength="100" placeholder="Código, nombre, serie o ubicación"></label><label>Estado<select id="acFilter"><option value="TODOS">Todos</option><option>OPERATIVO</option><option>MANTENIMIENTO</option><option>FUERA_SERVICIO</option><option>BAJA</option></select></label><button class="btn-primary" type="submit">Buscar / actualizar</button></form>
+<div class="ac-scroll"><table><thead><tr><th>Código / activo</th><th>Tipo</th><th>Ubicación</th><th>Responsable</th><th>Estado</th><th>Próximo mantenimiento</th><th>Costo PEN</th><th>Acciones</th></tr></thead><tbody id="acRows"></tbody></table></div><div class="ac-tools"><button id="acPrev" type="button" class="btn-light">Anterior</button><span id="acPage"></span><button id="acNext" type="button" class="btn-light">Siguiente</button></div></div>
+<div class="ac-card" id="acEditor" hidden><h2 id="acTitle">Activo</h2><form id="acForm"><div id="acFields" class="ac-fields"></div><p>El costo de adquisición y la vida útil son datos de referencia. No generan asientos contables, egresos ni movimientos de almacén.</p><div class="ac-tools"><button id="acSave" class="btn-primary" type="submit">Guardar activo</button><button id="acCancel" class="btn-light" type="button">Cerrar</button></div></form><h3>Historial de cambios (últimos 100)</h3><div class="ac-scroll"><table><thead><tr><th>Fecha UTC</th><th>Acción</th><th>Estado</th><th>Ubicación</th><th>Responsable ID</th><th>Usuario ID</th><th>Nota</th></tr></thead><tbody id="acHistory"></tbody></table></div></div>
+</section>
+
+<section id="dmvRrhh" class="page-section hidden dmv-rrhh">
+<div class="rh-hero"><small>ADMINISTRACIÓN DE PERSONAL · DMV</small><h1>Recursos Humanos</h1><p>Directorio, asistencia, permisos y actividades del equipo.</p></div>
+<div id="rhKpis" class="rh-kpis"></div><div class="rh-card"><nav id="rhTabs" class="rh-tabs" aria-label="Secciones de personal"><button type="button" data-rh="personal">Trabajadores</button><button type="button" data-rh="asistencia">Asistencia</button><button type="button" data-rh="permisos">Permisos y vacaciones</button><button type="button" data-rh="actividades">Actividades</button></nav>
+<p id="rhStatus" role="status" aria-live="polite"></p><div class="rh-actions"><input id="rhSearch" placeholder="Buscar por nombre o código" maxlength="100"><button id="rhRefresh" class="btn-light" type="button">Actualizar</button><button id="rhNew" class="btn-primary" type="button">+ Registrar</button></div>
+<form id="rhForm" hidden><h3 id="rhFormTitle"></h3><div id="rhFields" class="rh-fields"></div><div class="rh-actions"><button class="btn-primary" id="rhSave" type="submit">Guardar</button><button class="btn-light" id="rhCancel" type="button">Cancelar</button></div></form>
+<div class="rh-table"><table><thead id="rhHead"></thead><tbody id="rhRows"></tbody></table></div><div class="rh-actions"><button id="rhPrev" type="button" class="btn-light">Anterior</button><span id="rhPage"></span><button id="rhNext" type="button" class="btn-light">Siguiente</button></div></div></section>
+
+<section id="dmvDocumentos" class="page-section hidden dmv-documentos">
+<div class="dd-hero"><div><small>ADMINISTRACIÓN · DMV</small><h1>Gestión documental</h1><p>Contratos, actas, certificados e informes con historial de versiones.</p></div><button type="button" class="btn-light" id="ddNew">+ Nuevo documento</button></div>
+<div class="dd-kpis" id="ddKpis"></div><p class="dd-status" id="ddStatus" role="status" aria-live="polite"></p>
+<div class="dd-card"><form id="ddSearchForm" class="dd-tools"><label>Buscar título o referencia<input id="ddSearch" maxlength="100" placeholder="Buscar documento"></label><label>Tipo<select id="ddType"><option value="TODOS">Todos los tipos</option><option>CONTRATO</option><option>ACTA</option><option>CERTIFICADO</option><option>INFORME_TECNICO</option><option>ORDEN_COMPRA</option><option>OTRO</option></select></label><button class="btn-primary" type="submit">Buscar</button><button class="btn-light" id="ddRefresh" type="button">Actualizar</button></form>
+<div class="dd-scroll"><table><thead><tr><th>ID</th><th>Documento</th><th>Tipo</th><th>Referencia</th><th>Versión actual</th><th>Acciones</th></tr></thead><tbody id="ddRows"></tbody></table></div><div class="dd-actions"><button type="button" class="btn-light" id="ddPrev">Anterior</button><span id="ddPage"></span><button type="button" class="btn-light" id="ddNext">Siguiente</button></div></div>
+<div class="dd-card" id="ddEditor" hidden><h2 id="ddEditorTitle">Documento</h2><form id="ddForm"><div id="ddMeta" class="dd-fields"><label>Título<input id="ddTitle" maxlength="180" required></label><label>Tipo<select id="ddCategory"><option>CONTRATO</option><option>ACTA</option><option>CERTIFICADO</option><option>INFORME_TECNICO</option><option>ORDEN_COMPRA</option><option>OTRO</option></select></label><label class="dd-wide">Referencia comercial o técnica<input id="ddRef" maxlength="120" placeholder="Ej. código de proyecto u orden"></label></div><div class="dd-fields"><label>Archivo PDF (hasta 512 KiB)<input type="file" id="ddFile" accept="application/pdf,.pdf" required></label><label>Nota de versión<input id="ddNote" maxlength="500" placeholder="Descripción de cambios"></label></div><p>Solo documentos autorizados. No cargar credenciales, claves privadas ni certificados de firma digital. Los archivos se almacenan en SQL Server; no se analizan con antivirus.</p><div class="dd-actions"><button type="submit" class="btn-primary" id="ddSave">Registrar documento</button><button type="button" class="btn-light" id="ddClose">Cerrar</button></div></form><h3>Historial de versiones</h3><div class="dd-scroll"><table><thead><tr><th>Versión</th><th>Archivo</th><th>Tamaño</th><th>Nota</th><th>Fecha UTC</th><th>Usuario ID</th><th>Acción</th></tr></thead><tbody id="ddVersions"></tbody></table></div></div>
+</section>
+
+<section id="dmvFichas" class="page-section hidden dmv-fichas">
+<div class="df-hero"><div><small>LOGÍSTICA E INVENTARIO · DMV</small><h1>Catálogo industrial y fichas técnicas</h1><p>Especificaciones, documentación y fotografías de los productos existentes.</p></div><button type="button" class="btn-light" id="dfRefresh">Actualizar</button></div>
+<div id="dfKpis" class="df-kpis"></div><p id="dfStatus" class="df-status" role="status" aria-live="polite"></p>
+<div class="df-card"><form id="dfSearchForm" class="df-tools"><label>Buscar<input id="dfSearch" maxlength="100" placeholder="Código, producto, marca o modelo"></label><label>Ficha<select id="dfFilter"><option value="TODOS">Todos</option><option value="CON_FICHA">Con ficha</option><option value="SIN_FICHA">Sin ficha</option></select></label><button type="submit" class="btn-primary">Buscar</button></form>
+<div class="df-scroll"><table><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Marca / modelo</th><th>Ficha</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="dfBody"></tbody></table></div><div class="df-actions"><button class="btn-light" type="button" id="dfPrev">Anterior</button><span id="dfPage"></span><button class="btn-light" type="button" id="dfNext">Siguiente</button></div></div>
+<div id="dfEditor" class="df-card" hidden><div class="df-editor-head"><h2 id="dfName">Ficha técnica</h2><button type="button" id="dfClose" class="btn-light">Cerrar ficha</button></div><p class="df-note">Completa solo datos verificados por el fabricante o la empresa. No modifica precio ni stock.</p><form id="dfForm"><div class="df-fields"><label>Marca<input data-ficha name="marca" maxlength="100"></label><label>Modelo<input data-ficha name="modelo" maxlength="100"></label><label>Fabricante<input data-ficha name="fabricante" maxlength="120"></label><label>Material<input data-ficha name="material" maxlength="160"></label><label>Dimensiones y unidades<input data-ficha name="dimensiones" maxlength="160"></label><label>Peso y unidades<input data-ficha name="peso" maxlength="80"></label><label>Potencia<input data-ficha name="potencia" maxlength="100"></label><label>Tensión / voltaje<input data-ficha name="tension" maxlength="100"></label><label>Capacidad / rendimiento<input data-ficha name="capacidad" maxlength="160"></label><label>Garantía comercial<input data-ficha name="garantia" maxlength="160"></label><label class="df-wide">Especificaciones técnicas<textarea data-ficha name="especificaciones" maxlength="2500" rows="4"></textarea></label><label class="df-wide">Uso, seguridad y mantenimiento<textarea data-ficha name="seguridad" maxlength="1500" rows="4"></textarea></label></div><div class="df-photo"><img id="dfPreview" alt="Fotografía del producto" hidden><div id="dfNoPhoto" class="df-placeholder">Sin fotografía</div><div><label>Fotografía del producto<input type="file" id="dfFile" accept="image/jpeg,image/png,image/webp"></label><p class="df-note">JPG, PNG o WebP hasta 8 MB. Se convierte a JPEG de hasta 180 KB.</p><button type="button" id="dfRemove" class="btn-light">Quitar foto</button></div></div><button type="submit" id="dfSave" class="btn-primary">Guardar ficha técnica</button></form></div>
+</section>
+<section id="dmvTallerCentro" class="page-section hidden dmv-taller-centro">
+ <div class="dtc-hero"><div><small>INGENIERÍA Y OPERACIONES · DMV</small><h1 id="dtcTitle">Taller industrial</h1><p id="dtcSubtitle"></p></div><button type="button" class="btn-light" id="dtcRefresh">Actualizar</button></div>
+ <div class="dtc-kpis" id="dtcKpis"></div>
+ <p id="dtcStatus" role="status" aria-live="polite"></p>
+ <div class="module-card dtc-card" id="dtcSchedule" hidden><h2>Programar mantenimiento</h2><p>Vincula una intervención futura con un servicio existente. No cambia el estado ni el cobro del servicio.</p><form id="dtcForm"><div class="dtc-fields"><label>Servicio<select name="id_servicio" id="dtcService" required></select></label><label>Fecha prevista<input name="fecha" type="date" required></label><label>Equipo / actividad<input name="actividad" maxlength="180" required></label><label>Detalle<textarea name="detalle" maxlength="1000" rows="2" required></textarea></label></div><button class="btn-primary" type="submit">Programar mantenimiento</button></form></div>
+ <div class="module-card dtc-card"><form id="dtcSearchForm" class="dtc-search"><label>Buscar<input id="dtcSearch" maxlength="100" placeholder="Servicio, cliente o descripción"></label><button type="submit" class="btn-primary">Buscar</button></form><div class="table-container"><table><thead id="dtcHead"></thead><tbody id="dtcBody"></tbody></table></div><div class="dtc-search"><button type="button" class="btn-light" id="dtcPrev">Anterior</button><span id="dtcPage"></span><button type="button" class="btn-light" id="dtcNext">Siguiente</button></div></div>
+ <div id="dtcDetail"></div>
+</section>
+<section id="dmvProyectos" class="page-section hidden">
+ <div class="dp-hero"><div><small>INGENIERÍA · DMV</small><h1>Proyectos de ingeniería</h1><p>Presupuestos, cronogramas, costos y seguimiento operativo.</p></div><button type="button" class="btn-light" id="dpNew">+ Nuevo proyecto</button></div>
+ <div class="dp-grid"><div class="dp-card"><small>PROYECTOS</small><strong id="dpTotal">—</strong></div><div class="dp-card"><small>EN CURSO</small><strong id="dpActive">—</strong></div><div class="dp-card"><small>VENCIDOS</small><strong id="dpLate">—</strong></div><div class="dp-card"><small>PRESUPUESTO NO CANCELADO</small><strong id="dpBudget">—</strong></div></div>
+ <div id="dpMessage" class="dp-msg" role="status" aria-live="polite"></div>
+ <div class="dp-card" id="dpFormCard" hidden><h2 id="dpFormTitle">Nuevo proyecto</h2><form id="dpForm"><div class="dp-fields">
+ <label class="dp-wide">Nombre del proyecto<input id="dpName" name="nombre" required maxlength="180"></label><label>Cliente<select id="dpClient" name="id_cliente" required></select></label><label>Responsable<select id="dpResponsible" name="id_responsable" required></select></label><label>Presupuesto (S/)<input id="dpPres" name="presupuesto" type="number" min="0" max="999999999999.99" step="0.01" required></label><label>Inicio<input id="dpStart" name="inicio" type="date" required></label><label>Fin previsto<input id="dpEnd" name="fin" type="date" required></label><label class="dp-wide">Alcance y descripción<input id="dpDesc" name="descripcion" required maxlength="1000"></label></div><div class="dp-actions"><button class="btn-primary" type="submit">Guardar proyecto</button><button class="btn-light" type="button" id="dpCancelForm">Cancelar</button></div></form></div>
+ <div class="dp-card"><form id="dpFilterForm" class="dp-actions"><label>Buscar<input id="dpSearch" placeholder="Proyecto o cliente" maxlength="100"></label><label>Estado<select id="dpFilter"><option value="">Todos</option><option value="PLANIFICADO">Planificado</option><option value="EN_CURSO">En curso</option><option value="PAUSADO">Pausado</option><option value="FINALIZADO">Finalizado</option><option value="CANCELADO">Cancelado</option></select></label><button class="btn-primary" type="submit">Filtrar / actualizar</button></form><div class="dp-table"><table><thead><tr><th>Código</th><th>Proyecto</th><th>Cliente</th><th>Fin previsto</th><th>Presupuesto</th><th>Estado</th><th>Avance</th><th>Acción</th></tr></thead><tbody id="dpList"></tbody></table></div><div class="dp-actions"><button type="button" class="btn-light" id="dpPrevious" disabled>Anterior</button><span id="dpPage">Página 1</span><button type="button" class="btn-light" id="dpNext" disabled>Siguiente</button></div></div>
+ <div id="dpDetail" hidden><div class="dp-card"><div class="dp-detail-title"><h2 id="dpDetailName"></h2><div><button type="button" class="btn-light" id="dpEdit">Editar</button> <button type="button" class="btn-light" id="dpCloseDetail">Cerrar detalle</button></div></div><p id="dpDetailInfo"></p><p id="dpDescription"></p><div class="dp-grid"><div class="dp-card"><small>Presupuesto</small><strong id="dpDetailBudget"></strong></div><div class="dp-card"><small>Costos registrados</small><strong id="dpDetailCost"></strong></div><div class="dp-card"><small>Saldo presupuestal</small><strong id="dpDetailBalance"></strong></div><div class="dp-card"><small>Avance promedio</small><strong id="dpDetailProgress"></strong></div></div><form id="dpStateForm" class="dp-actions"><label>Cambiar estado<select id="dpNextState"></select></label><button type="submit" class="btn-primary">Actualizar estado</button></form></div>
+ <div class="dp-card"><h2>Cronograma y actividades</h2><p class="dp-note">El avance general es el promedio simple de las actividades. Para finalizar, todas deben estar al 100 %.</p><form id="dpTaskForm"><div class="dp-fields"><label>Actividad<input name="nombre" maxlength="180" required></label><label>Inicio<input type="date" name="inicio" required></label><label>Fin<input type="date" name="fin" required></label></div><button class="btn-primary" type="submit">Agregar actividad</button></form><div class="dp-table"><table><thead><tr><th>Actividad</th><th>Cronograma</th><th>Avance</th><th>Actualizar</th></tr></thead><tbody id="dpTasks"></tbody></table></div></div>
+ <div class="dp-card"><h2>Materiales y costos</h2><p class="dp-note">Registro auxiliar de costos: no descuenta inventario ni genera movimientos de caja, facturas o contabilidad.</p><form id="dpCostForm"><div class="dp-fields"><label>Tipo<select name="tipo" id="dpCostType"><option value="MATERIAL">Material</option><option value="MANO_OBRA">Mano de obra</option><option value="TRANSPORTE">Transporte</option><option value="OTRO">Otro</option></select></label><label>Producto (opcional)<select id="dpProduct" name="id_producto"></select></label><label>Descripción<input name="descripcion" maxlength="250" required></label><label>Cantidad<input name="cantidad" type="number" min="0.001" max="99999999" step="0.001" required></label><label>Costo unitario (S/)<input name="unitario" type="number" min="0" max="99999999" step="0.01" required></label><label>Fecha<input name="fecha" type="date" required></label></div><button type="submit" class="btn-primary">Registrar costo</button></form><div class="dp-table"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Cantidad × costo</th><th>Importe</th></tr></thead><tbody id="dpCosts"></tbody></table></div></div></div>
+</section>
 
             <section id="greSection" class="page-section hidden">
                 <div class="module-header">
@@ -1246,6 +1379,7 @@
 <script src="js/caja.js"></script>
 <script src="js/finanzas.js"></script>
 <script src="js/pagos.js"></script>
+<script src="js/empresa-perfil.js"></script>
 <script src="js/sunat.js"></script>
 <script src="js/sunat-resumen.js"></script>
 <script src="js/gre-sunat.js"></script>
@@ -1260,5 +1394,27 @@
 <script src="js/cotizaciones-profesional.js"></script>
 <script src="js/permisos.js"></script>
 
+<script src="js/dmv-buscar-cliente-cotizacion.js"></script>
+<script src="js/clientes-eliminar.js"></script>
+<script src="js/clientes-reactivar.js"></script>
+<script src="js/dmv-gerencia.js"></script>
+<script src="js/dmv-proyectos.js"></script>
+<script src="js/dmv-taller.js"></script>
+<script src="js/dmv-taller-centro.js"></script>
+<script src="js/dmv-fichas.js"></script>
+<script src="js/dmv-documentos.js"></script>
+<script src="js/dmv-bi.js"></script>
+<script src="js/dmv-portal-admin.js"></script>
+<script src="js/dmv-portal-proveedores-admin.js"></script>
+<script src="js/dmv-respaldos.js"></script>
+<script src="js/dmv-reportes-pro.js"></script>
+<script src="js/dmv-asistente.js"></script>
+<script src="js/dmv-calidad.js"></script>
+<script src="js/dmv-proveedores.js"></script>
+<script src="js/dmv-crm.js"></script>
+<script src="js/dmv-despachos.js"></script>
+<script src="js/dmv-activos.js"></script>
+<script src="js/dmv-rrhh.js"></script>
+<script src="js/dmv-alertas.js"></script>
 </body>
 </html>

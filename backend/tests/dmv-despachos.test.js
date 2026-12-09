@@ -1,0 +1,12 @@
+'use strict';const test=require('node:test'),a=require('node:assert/strict'),v=require('../services/dmv-despachos.service');
+const b={id_venta:1,id_activo:2,id_trabajador:3,fecha_programada:'2026-12-20',destino:'Almacén cliente',ruta:'Zona norte',nota:'Programación autorizada'};
+test('plan válido',()=>a.deepEqual(v.plan(b),[1,2,3,'2026-12-20','Almacén cliente','Zona norte','Programación autorizada']));
+for(const [key,value] of [['id_venta',0],['id_activo',1.5],['id_trabajador','1e2'],['fecha_programada','2026-02-30'],['destino',''],['ruta','\nZona'],['nota','']])test('rechaza '+key,()=>a.throws(()=>v.plan({...b,[key]:value})));
+const tr={version:1,actual:'EN_RUTA',estado:'ENTREGADO',receptor:'Recepción almacén',nota:'Conforme'};
+test('entrega válida',()=>a.deepEqual(v.transition(tr),[1,'EN_RUTA','ENTREGADO','Recepción almacén','Conforme']));
+test('entrega sin receptor',()=>a.throws(()=>v.transition({...tr,receptor:''})));
+test('salto de estado',()=>a.throws(()=>v.transition({...tr,actual:'PROGRAMADO'})));
+test('estado terminal',()=>a.throws(()=>v.transition({...tr,actual:'CANCELADO'})));
+test('incidencia',()=>a.deepEqual(v.transition({...tr,estado:'INCIDENCIA',receptor:''}),[1,'EN_RUTA','INCIDENCIA','','Conforme']));
+test('rechaza versión inválida',()=>a.throws(()=>v.transition({...tr,version:0})));
+test('receptor indebido',()=>a.throws(()=>v.transition({...tr,estado:'INCIDENCIA'})));

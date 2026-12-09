@@ -91,6 +91,9 @@ const docsRoutes =
 
 const whatsappRoutes =
     require('./routes/whatsapp.routes');
+const empresaPerfilRoutes = require('./routes/empresa-perfil.routes');
+const { contextoPerfil } = require('./services/empresa-perfil.service');
+const { verificarToken: verificarPerfilToken } = require('./middleware/auth.middleware');
 
 const finanzasRoutes =
     require('./routes/finanzas.routes');
@@ -671,9 +674,27 @@ app.get(
 );
 
 
+/* Proteccion activa: NO se emiten ni transmiten documentos a SUNAT.
+   Consultas DNI/RUC y operaciones de venta no se ven afectadas. */
+const { bloquearEnviosTributarios } = require('./middleware/bloquear-envios-tributarios.middleware');
+app.use(bloquearEnviosTributarios);
+
 /* =========================================================
    RUTAS API
    ========================================================= */
+
+// Datos fiscales por solicitud, sin modificar process.env. El webhook de Meta conserva su autenticación original.
+app.use('/api/empresa-perfil', empresaPerfilRoutes);
+app.use('/api/proyectos-dmv', require('./routes/dmv-proyectos.routes'));
+for (const ruta of ['/api/comprobantes','/api/resumenes-sunat','/api/gre-sunat','/api/cotizaciones','/api/whatsapp']) {
+    app.use(ruta, (req,res,next) => {
+        if (ruta === '/api/whatsapp' && req.path === '/webhook') return next();
+        return verificarPerfilToken(req,res,()=>{
+            if (['/api/comprobantes','/api/resumenes-sunat','/api/gre-sunat'].includes(ruta) && (!['GET','HEAD','OPTIONS'].includes(req.method) || (ruta==='/api/gre-sunat' && /\/consultar\/?$/i.test(req.path)))) return res.status(403).json({success:false,mensaje:'Producción pendiente de habilitación. Emisión y transmisión bloqueadas.'});
+            return contextoPerfil(req,res,next);
+        });
+    });
+}
 
 app.use(
     '/api/auth',
@@ -715,6 +736,24 @@ app.use(
     ventasRoutes
 );
 
+
+app.use('/api/servicios/:id/taller', require('./routes/dmv-taller.routes'));
+app.use('/api/fichas-dmv', require('./routes/dmv-fichas.routes'));
+app.use('/api/respaldos-dmv', require('./routes/dmv-respaldos.routes'));
+app.use('/api/reportes-pro-dmv', require('./routes/dmv-reportes-pro.routes'));
+app.use('/api/asistente-dmv', require('./routes/dmv-asistente.routes'));
+app.use('/api/portal-proveedores-dmv', require('./routes/dmv-portal-proveedores.routes'));
+app.use('/api/portal-clientes-dmv', require('./routes/dmv-portal-clientes.routes'));
+app.use('/api/bi-dmv', require('./routes/dmv-bi.routes'));
+app.use('/api/calidad-dmv', require('./routes/dmv-calidad.routes'));
+app.use('/api/evaluacion-proveedores-dmv', require('./routes/dmv-proveedores.routes'));
+app.use('/api/crm-dmv', require('./routes/dmv-crm.routes'));
+app.use('/api/despachos-dmv', require('./routes/dmv-despachos.routes'));
+app.use('/api/activos-dmv', require('./routes/dmv-activos.routes'));
+app.use('/api/rrhh-dmv', require('./routes/dmv-rrhh.routes'));
+app.use('/api/documentos-dmv', require('./routes/dmv-documentos.routes'));
+app.use('/api/alertas-dmv', require('./routes/dmv-alertas.routes'));
+app.use('/api/taller-dmv', require('./routes/dmv-taller-centro.routes'));
 
 app.use(
     '/api/servicios',

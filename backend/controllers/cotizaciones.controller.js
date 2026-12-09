@@ -1163,21 +1163,12 @@ async function actualizarEstadoCotizacion(
         }
 
 
-        await ejecutarConsulta(
-            `
-            UPDATE Cotizaciones
-
-            SET
-                estado = ?
-
-            WHERE
-                id_cotizacion = ?
-            `,
-            [
-                estado,
-                id
-            ]
-        );
+        const cambios = await ejecutarConsulta(`
+            UPDATE Cotizaciones SET estado = ?
+            OUTPUT INSERTED.id_cotizacion
+            WHERE id_cotizacion = ? AND estado = ? AND estado <> 'VENDIDA';
+            `,[estado,id,cotizacion[0].estado]);
+        if (!cambios.length) return res.status(409).json({success:false,mensaje:'La cotización cambió. Actualiza antes de continuar.'});
 
 
         return res.status(200).json({

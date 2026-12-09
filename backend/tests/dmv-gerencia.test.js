@@ -1,0 +1,12 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const {periodo,mensual,variacion,consultas,generarGerencia}=require('../services/dmv-gerencia.service');
+const fecha=new Date('2026-12-01T03:30:00Z');
+test('corte Lima y seis meses consecutivos',()=>{const p=periodo(6,fecha);assert.equal(p.hoy,'2026-11-30');assert.deepEqual(p.claves,['2026-06','2026-07','2026-08','2026-09','2026-10','2026-11']);assert.equal(p.hasta,'2026-12-01');});
+test('12 meses cruzan año',()=>{const p=periodo(12,fecha);assert.equal(p.claves[0],'2025-12');assert.equal(p.claves.length,12);});
+test('periodo inválido',()=>assert.throws(()=>periodo(7,fecha)));
+test('mes sin movimientos es cero',()=>assert.deepEqual(mensual([{mes:'2026-08',total:'25.00',cantidad:2}],['2026-07','2026-08']),[{mes:'2026-07',total:0,cantidad:0},{mes:'2026-08',total:25,cantidad:2}]));
+test('variación y ausencia de base',()=>{assert.equal(variacion(150,100),50);assert.equal(variacion(80,100),-20);assert.equal(variacion(100,0),null);});
+test('consultas de lectura parametrizadas',()=>{const q=consultas(periodo(6,fecha));for(const [sql,args] of Object.values(q)){assert.match(sql,/^SELECT\b/i);assert.doesNotMatch(sql,/\b(INSERT|UPDATE|DELETE|EXEC|ALTER|DROP)\b/i);assert.equal((sql.match(/\?/g)||[]).length,args.length);}assert.match(q.ventas[0],/estado = 'COMPLETADA'/);assert.match(q.compras[0],/estado = 'REGISTRADA'/);});
+test('error SQL no se presenta como cero',async()=>{const r=await generarGerencia(async()=>{throw new Error('fallo');},6,fecha);assert.equal(r.noDisponibles.length,10);assert.equal(r.datos.ventas,null);assert.equal(r.resumen.ventas,null);});
+test('resultados parciales y totales reales',async()=>{const r=await generarGerencia(async sql=>{if(sql.includes('GROUP BY CONVERT'))return [{mes:'2026-10',total:100,cantidad:1},{mes:'2026-11',total:200,cantidad:2}];if(sql.includes('FROM Productos WHERE estado=1')&&!sql.includes('TOP'))return [{activos:10,bajo:2}];throw new Error('no disponible');},6,fecha);assert.equal(r.resumen.ventas.total,200);assert.equal(r.resumen.ventas.variacion,100);assert.equal(r.datos.stock.bajo,2);assert.equal(r.datos.pagar,null);});
+test('ruta gerencial exige rol administrador y no-store',()=>{const fs=require('node:fs');const s=fs.readFileSync(require.resolve('../routes/dashboard.routes'),'utf8');assert.match(s,/router\.use\(verificarToken\)/);assert.match(s,/router\.get\('\/gerencial', permitirRoles\('ADMINISTRADOR'\)/);assert.match(s,/no-store/);});

@@ -1,0 +1,14 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),path=require('node:path'),s=require('../services/dmv-exportacion-web.service');
+const env={DMV_RESPALDOS_EXPORTAR_LOCAL:'SI',DMV_RESPALDOS_DESCARGA_LOCAL:'SI',DB_DATABASE:'DMV_APF2_DB',DB_SERVER:'dmv-sql-ender-br.database.windows.net',DB_USER:'test',DB_PASSWORD:'a;"b',DMV_SQLPACKAGE_EXE:path.resolve('SqlPackage.exe'),DMV_RESPALDOS_DIRECTORIO:path.resolve('private')};
+const req={socket:{remoteAddress:'127.0.0.1'},headers:{host:'localhost:3000'}};
+test('explicit local opt-in',()=>{a.equal(s.allowed(req,env),true);a.equal(s.allowed(req,{}),false);});
+test('production denied',()=>a.equal(s.allowed(req,{...env,NODE_ENV:'production'}),false));
+test('Render denied',()=>a.equal(s.allowed(req,{...env,RENDER:'true'}),false));
+test('remote denied',()=>a.equal(s.allowed({...req,socket:{remoteAddress:'10.0.0.1'}},env),false));
+test('forwarded denied',()=>a.equal(s.allowed({...req,headers:{...req.headers,'x-forwarded-for':'127.0.0.1'}},env),false));
+test('cross-origin denied',()=>a.equal(s.allowed({...req,headers:{...req.headers,origin:'https://example.com'}},env),false));
+test('fixed server and database',()=>{a.throws(()=>s.config({...env,DB_SERVER:'example.com'}));a.throws(()=>s.config({...env,DB_DATABASE:'master'}));a.throws(()=>s.config({...env,DB_PORT:'9999'}));a.equal(s.config(env).user,'test');});
+test('verified engine and server',()=>{a.doesNotThrow(()=>s.checkContext({base:'DMV_APF2_DB',motor:5,servidor:'dmv-sql-ender-br'}));a.throws(()=>s.checkContext({base:'DMV_APF2_DB',motor:3,servidor:'dmv-sql-ender-br'}));a.throws(()=>s.checkContext({base:'DMV_APF2_DB',motor:5,servidor:'otro'}));});
+test('arguments fixed; password not split into options',()=>{const args=s.args(s.config(env),'test.bacpac');a.ok(args.includes('/SourcePassword:a;"b'));a.ok(args.includes('/SourceDatabaseName:DMV_APF2_DB'));a.ok(args.includes('/OverwriteFiles:False'));a.ok(args.includes('/SourceTrustServerCertificate:False'));});
+test('no execution without local approval',async()=>{await a.rejects(s.start(req,()=>{throw Error('must not query');}));});

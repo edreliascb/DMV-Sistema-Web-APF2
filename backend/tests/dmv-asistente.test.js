@@ -1,0 +1,15 @@
+const test=require('node:test'),a=require('node:assert/strict'),s=require('../services/dmv-asistente.service');const ahora=new Date('2026-12-09T02:00:00Z');
+test('periodo Lima',()=>a.deepEqual(s.periodo(ahora),{desde:'2026-12-01',hasta:'2026-12-08'}));
+test('clasificación',()=>{for(const [q,t] of [['ventas del mes','ventas'],['compras','compras'],['stock bajo','stock'],['oportunidades','crm'],['inspecciones','calidad'],['entregas','despachos'],['resumen','resumen']])a.equal(s.clasificar(q),t);});
+test('rechazo de modificaciones',()=>a.equal(s.clasificar('eliminar ventas'),null));
+test('rechazo de claves',()=>a.equal(s.clasificar('ventas y contraseña'),null));
+test('validación',()=>{a.throws(()=>s.validar({pregunta:'x'}));a.throws(()=>s.validar({pregunta:'a'.repeat(241)}));a.throws(()=>s.validar({pregunta:'ventas',modelo:'si'}));});
+test('desconocido no SQL',async()=>{let n=0;const r=await s.responder(()=>{n++;},{pregunta:'hola mundo'},{ahora,env:{}});a.equal(n,0);a.equal(r.tema,null);});
+test('consulta fija y parametrizada',async()=>{const r=await s.responder(async(sql,args)=>{a.equal(sql,s.defs.ventas.sql);a.deepEqual(args,['2026-12-01','2026-12-08']);return [{cantidad:2,monto:100}];},{pregunta:'ventas del mes'},{ahora,env:{}});a.equal(r.bloques[0].valores[1].valor,100);});
+test('error no se convierte en cero',async()=>{const r=await s.responder(async()=>{throw Error();},{pregunta:'stock bajo'},{ahora,env:{}});a.equal(r.bloques[0].disponible,false);});
+test('cero real',async()=>{const r=await s.responder(async()=>[{cantidad:0,bajo:0}],{pregunta:'stock bajo'},{ahora,env:{}});a.equal(r.bloques[0].valores[1].valor,0);});
+test('modelo apagado en producción',()=>a.equal(s.modo({DMV_ASISTENTE_OLLAMA:'SI',DMV_ASISTENTE_MODELO:'llama3.2:3b',NODE_ENV:'production'}),false));
+test('modelo apagado por defecto',()=>a.equal(s.modo({}),false));
+test('modelo no cambia intención',async()=>{const env={DMV_ASISTENTE_OLLAMA:'SI',DMV_ASISTENTE_MODELO:'llama3.2:3b'};const r=await s.responder(async(sql)=>{a.equal(sql,s.defs.ventas.sql);return [{cantidad:1,monto:2}];},{pregunta:'ventas',modelo:true},{env,ahora,fetcher:async()=>({ok:true,json:async()=>({response:'{"tema":"stock"}'})})});a.equal(r.motor,'reglas');});
+test('modelo local confirmado',async()=>{const env={DMV_ASISTENTE_OLLAMA:'SI',DMV_ASISTENTE_MODELO:'llama3.2:3b'};const r=await s.responder(async()=>[{cantidad:1,monto:2}],{pregunta:'ventas',modelo:true},{env,ahora,fetcher:async(url,opt)=>{a.equal(url,'http://127.0.0.1:11434/api/generate');a.equal(JSON.parse(opt.body).prompt,'ventas');return {ok:true,json:async()=>({response:'{"tema":"ventas"}'})};}});a.equal(r.motor,'modelo_local_y_reglas');});
+test('SQL fijo solo SELECT',()=>{for(const d of Object.values(s.defs))a.match(d.sql,/^SELECT /);});

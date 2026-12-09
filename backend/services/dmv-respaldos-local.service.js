@@ -1,0 +1,9 @@
+ 'use strict';
+const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
+const MAX=128*1024*1024;
+const localIP=s=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(s);
+function local(req,env=process.env){return env.DMV_RESPALDOS_DESCARGA_LOCAL==='SI'&&env.NODE_ENV!=='production'&&!env.RENDER&&!env.RENDER_SERVICE_ID&&localIP(req.socket?.remoteAddress)&&/^(localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(req.headers?.host||'')&&!['forwarded','x-forwarded-for','x-forwarded-host','x-forwarded-proto','x-real-ip'].some(k=>req.headers?.[k])&&(!req.headers?.origin||req.headers.origin==='http://'+req.headers.host)&&(!req.headers?.['sec-fetch-site']||['same-origin','none'].includes(req.headers['sec-fetch-site']));}
+function within(a,b){const rel=path.relative(a,b);return rel===''||(!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel));}
+async function openApproved(env=process.env,root=path.resolve(__dirname,'../..')){const p=env.DMV_RESPALDOS_ARCHIVO||'',expected=(env.DMV_RESPALDOS_SHA256||'').toLowerCase();if(!path.isAbsolute(p)||!/^DMV_APF2_DB_[A-Za-z0-9_-]{1,100}\.(bak|bacpac)$/i.test(path.basename(p))||! /^[a-f0-9]{64}$/.test(expected))throw Error('NO_CONFIGURADO');const real=await fs.realpath(p);if(real!==path.resolve(p)||within(await fs.realpath(root),real))throw Error('RUTA_NO_AUTORIZADA');const h=await fs.open(real,'r');try{const st=await h.stat();if(!st.isFile()||st.size<1||st.size>MAX)throw Error('TAMANO_NO_ADMITIDO');return {h,nombre:path.basename(real),size:st.size,expected};}catch(e){await h.close();throw e;}}
+async function verified(a){const hash=crypto.createHash('sha256');for await(const chunk of a.h.createReadStream({start:0,autoClose:false}))hash.update(chunk);return hash.digest('hex')===a.expected;}
+module.exports={MAX,local,openApproved,verified};

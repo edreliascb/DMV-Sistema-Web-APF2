@@ -1,0 +1,8 @@
+const crypto=require('node:crypto');
+const err=(m,status=400)=>Object.assign(new Error(m),{status});
+function clave(env=process.env){const v=String(env.DMV_SOL_ENCRYPTION_KEY||'');if(!/^[a-fA-F0-9]{64}$/.test(v))throw err('Falta configurar la llave privada de cifrado SOL (64 caracteres hexadecimales).',503);return Buffer.from(v,'hex');}
+function disponible(env=process.env){try{clave(env);return true;}catch{return false;}}
+function validar(sol){if(!sol||typeof sol.usuario!=='string'||typeof sol.clave!=='string')throw err('Completa usuario y clave SOL');const usuario=sol.usuario.trim();if(!/^[A-Za-z0-9._-]{1,32}$/.test(usuario)||sol.clave.length<1||sol.clave.length>128||/[\x00-\x1f\x7f]/.test(sol.clave))throw err('Formato de usuario o clave SOL inválido');return {usuario,clave:sol.clave};}
+function cifrar(sol,ruc,env=process.env){const iv=crypto.randomBytes(12);const c=crypto.createCipheriv('aes-256-gcm',clave(env),iv);c.setAAD(Buffer.from('DMV-SOL-v1:'+ruc));const data=Buffer.concat([c.update(JSON.stringify(validar(sol)),'utf8'),c.final()]);return {v:1,iv:iv.toString('base64'),tag:c.getAuthTag().toString('base64'),data:data.toString('base64')};}
+function descifrar(blob,ruc,env=process.env){try{if(blob?.v!==1)throw Error();const d=crypto.createDecipheriv('aes-256-gcm',clave(env),Buffer.from(blob.iv,'base64'));d.setAAD(Buffer.from('DMV-SOL-v1:'+ruc));d.setAuthTag(Buffer.from(blob.tag,'base64'));return validar(JSON.parse(Buffer.concat([d.update(Buffer.from(blob.data,'base64')),d.final()]).toString('utf8')));}catch{throw err('No se puede abrir la configuración SOL cifrada. Revisa la llave privada original.',503);}}
+module.exports={disponible,cifrar,descifrar,validar};

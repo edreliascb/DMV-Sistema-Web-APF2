@@ -45,6 +45,7 @@
     }
 
     async function cargarConfiguracion() {
+        window.dmvPanelWhatsApp?.();
         const respuesta = await apiFetch('/whatsapp/configuracion');
         const c = respuesta.configuracion || {};
         const box = $w('whatsappConfig');
