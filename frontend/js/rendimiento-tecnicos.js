@@ -6,7 +6,7 @@
   moduleSection.insertAdjacentHTML('beforebegin', `
     <section id="rendimientoSection" class="page-section hidden">
       <div class="module-header">
-        <div><span class="section-label">CONTROL OPERATIVO</span><h1>Rendimiento de Técnicos</h1><p>Evaluación mensual de servicios, tiempos de atención y facturación asociada.</p></div>
+        <div><span class="section-label">CONTROL OPERATIVO</span><h1>Rendimiento de Técnicos</h1><p>Evaluación mensual de servicios, tiempos de atención y facturación asociada. La tasa considera solo servicios registrados y finalizados en el periodo; los finalizados pueden incluir servicios de meses anteriores.</p></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="periodoRendimiento" type="month"><button id="btnRecargarRendimiento" class="btn-light">Actualizar</button></div>
       </div>
       <div id="rendimientoMessage" class="module-message hidden"></div>
@@ -16,7 +16,7 @@
         <article class="stat-card"><div class="stat-icon">⏳</div><div><span>Pendientes</span><strong id="renPendientes">0</strong><small>Asignados / en proceso</small></div></article>
         <article class="stat-card"><div class="stat-icon">💰</div><div><span>Facturado</span><strong id="renFacturado">S/ 0.00</strong><small>Ventas desde servicios</small></div></article>
       </div>
-      <div class="module-card" style="margin-top:18px"><div class="table-container"><table><thead><tr><th>#</th><th>Técnico</th><th>Registrados</th><th>Finalizados</th><th>Pendientes</th><th>Cancelados</th><th>Tasa</th><th>Horas prom.</th><th>Facturado</th><th>Acciones</th></tr></thead><tbody id="rendimientoBody"><tr><td colspan="10" class="table-empty">Cargando...</td></tr></tbody></table></div></div>
+      <div class="module-card" style="margin-top:18px"><div class="table-container"><table><thead><tr><th>#</th><th>Técnico</th><th>Registrados</th><th>Finalizados</th><th>Pendientes</th><th>Cancelados</th><th title="Finalizados dentro del mismo mes de registro / registrados del mes">Cierre del mes</th><th>Horas prom.</th><th>Facturado</th><th>Acciones</th></tr></thead><tbody id="rendimientoBody"><tr><td colspan="10" class="table-empty">Cargando...</td></tr></tbody></table></div></div>
     </section>
     <div id="rendimientoModal" class="modal-overlay hidden"><div class="modal-card" style="max-width:900px"><div class="modal-header"><div><span class="section-label">DETALLE MENSUAL</span><h2 id="rendimientoModalTitle">Servicios del técnico</h2></div><button id="btnCerrarRendimiento" class="modal-close">×</button></div><div id="rendimientoDetalle"></div></div></div>
   `);

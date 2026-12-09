@@ -21,7 +21,7 @@ async function resumenRendimiento(req, res) {
     const rol = String(req.usuario?.rol || '').trim().toUpperCase();
     const idUsuario = Number(req.usuario?.id_usuario || 0);
     const filtroTecnico = rol === 'TECNICO' ? 'AND u.id_usuario = ?' : '';
-    const params = [desde, siguiente, desde, siguiente, desde, siguiente, desde, siguiente, desde, siguiente];
+    const params = [desde, siguiente, desde, siguiente, desde, siguiente, desde, siguiente, desde, siguiente, desde, siguiente, desde, siguiente];
     if (rol === 'TECNICO') params.push(idUsuario);
 
     const tecnicos = await ejecutarConsulta(`
@@ -32,6 +32,7 @@ async function resumenRendimiento(req, res) {
         u.estado AS usuario_activo,
         COUNT(DISTINCT CASE WHEN s.fecha_registro >= ? AND s.fecha_registro < ? THEN s.id_servicio END) AS servicios_registrados,
         COUNT(DISTINCT CASE WHEN s.estado = 'FINALIZADO' AND s.fecha_atencion >= ? AND s.fecha_atencion < ? THEN s.id_servicio END) AS servicios_finalizados,
+        COUNT(DISTINCT CASE WHEN s.estado = 'FINALIZADO' AND s.fecha_registro >= ? AND s.fecha_registro < ? AND s.fecha_atencion >= ? AND s.fecha_atencion < ? THEN s.id_servicio END) AS servicios_finalizados_cohorte,
         COUNT(DISTINCT CASE WHEN s.estado IN ('ASIGNADO','EN PROCESO') THEN s.id_servicio END) AS servicios_pendientes,
         COUNT(DISTINCT CASE WHEN s.estado = 'CANCELADO' AND s.fecha_registro >= ? AND s.fecha_registro < ? THEN s.id_servicio END) AS servicios_cancelados,
         CAST(ISNULL(AVG(CASE
@@ -50,7 +51,7 @@ async function resumenRendimiento(req, res) {
 
     tecnicos.forEach((t, i) => {
       const registrados = Number(t.servicios_registrados || 0);
-      const finalizados = Number(t.servicios_finalizados || 0);
+      const finalizados = Number(t.servicios_finalizados_cohorte || 0);
       t.tasa_finalizacion = registrados > 0 ? Number(((finalizados / registrados) * 100).toFixed(2)) : 0;
       t.ranking = i + 1;
     });
