@@ -9,7 +9,7 @@ const valid=v=>typeof v==='string'&&/^pv29_[A-Za-z0-9_-]{43}$/.test(v);
 const hash=v=>crypto.createHash('sha256').update(v,'utf8').digest('hex');
 const bearer=v=>typeof v==='string'&&/^Bearer pp29_[A-Za-z0-9_-]{43}$/.test(v)?hash(v.slice(7)):null;
 function disponible(req,env=process.env){
- // Acceso externo no habilitado en esta versión.
+ if(env.DMV_PORTAL_PROVEEDORES_PUBLICO==='true'&&req.secure===true)return true;
  return env.NODE_ENV!=='production'&&['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress)&&!req.headers['x-forwarded-for']&&!req.headers['x-forwarded-host']&&!req.headers['x-forwarded-proto']&&/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(req.headers.host||'');
 }
 const session=`a.sesion_hash=? AND a.activo=1 AND a.expira>SYSUTCDATETIME() AND c.estado=1`;

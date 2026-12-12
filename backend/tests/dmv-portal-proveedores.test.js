@@ -3,7 +3,28 @@ test('credencial de proveedor exclusiva y aleatoria',()=>{const k=v.credencial()
 test('sesiones distintas de JWT y de clientes',()=>{for(const t of ['a.b.c','pc28_'+v.secret(),'pv29_'+v.secret()])a.equal(v.bearer('Bearer '+t),null);const t='pp29_'+v.secret();a.equal(v.bearer('Bearer '+t),v.hash(t));});
 test('paginación acotada',()=>{a.equal(v.page(2),25);for(const n of [0,-1,10001,1.5,'1 OR 1=1'])a.throws(()=>v.page(n));});
 const local={secure:false,headers:{host:'localhost:3000'},socket:{remoteAddress:'127.0.0.1'}};
-test('producción cerrada incluso con bandera',()=>{a.equal(v.disponible({...local,secure:true},{NODE_ENV:'production',DMV_PORTAL_PROVEEDORES_PUBLICO:'true'}),false);});
+test('Portal publico seguro',()=>{
+    const req={...local,secure:true};
+
+    a.equal(v.disponible(req,{
+        NODE_ENV:'production'
+    }),false);
+
+    a.equal(v.disponible(req,{
+        NODE_ENV:'production',
+        DMV_PORTAL_PROVEEDORES_PUBLICO:'false'
+    }),false);
+
+    a.equal(v.disponible(req,{
+        NODE_ENV:'production',
+        DMV_PORTAL_PROVEEDORES_PUBLICO:'true'
+    }),true);
+
+    a.equal(v.disponible({...req,secure:false},{
+        NODE_ENV:'production',
+        DMV_PORTAL_PROVEEDORES_PUBLICO:'true'
+    }),false);
+});
 test('solo localhost directo',()=>{a.ok(v.disponible(local,{}));a.equal(v.disponible({...local,headers:{host:'localhost','x-forwarded-for':'8.8.8.8'}},{}),false);a.equal(v.disponible({...local,socket:{remoteAddress:'8.8.8.8'}},{}),false);});
 for(const tipo of ['ordenes','pendientes','recepciones','partidas'])test('SQL acotado a proveedor autenticado: '+tipo,()=>{const h=v.hash(v.secret());const [s,p]=v.consulta(tipo,h,2);a.match(s,/c\.id_proveedor=o\.id_proveedor/);a.match(s,/a\.id_proveedor=c\.id_proveedor/);a.match(s,/a\.sesion_hash=\? AND a\.activo=1 AND a\.expira>SYSUTCDATETIME\(\) AND c\.estado=1/);a.match(s,/o\.estado IN \('APROBADA','PARCIAL'/);a.deepEqual(p,[h,25]);a.doesNotMatch(s,/SELECT \*|observaciones|clave_hash|EvaluacionesProveedor|SOLICITADA|CANCELADA/);});
 test('pendientes excluye partidas completas',()=>a.match(v.consulta('pendientes','a'.repeat(64),1)[0],/d\.cantidad_recibida<d\.cantidad_solicitada/));
